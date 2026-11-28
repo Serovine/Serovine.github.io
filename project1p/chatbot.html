@@ -6,19 +6,24 @@
   <title>AI Character Sheet & Roleplay Builder</title>
   <style>
     :root {
-      --bg: #0a0a0c;
-      --surface: #141418;
-      --surface-elevated: #1c1c22;
-      --border: #2a2a33;
-      --border-focus: #e4e4e7;
-      --ink: #f4f4f6;
-      --muted: #9ca3af;
-      --subtle: #6b7280;
-      --accent: #ffffff;
-      --accent-ink: #09090b;
+      --bg: #090a0f;
+      --surface: #12141c;
+      --surface-elevated: #191c28;
+      --border: #262a3b;
+      --border-focus: #818cf8;
+      --ink: #f8fafc;
+      --label-ink: #e2e8f0;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --accent: #6366f1;
+      --accent-light: #818cf8;
+      --accent-ink: #ffffff;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --success-border: rgba(16, 185, 129, 0.4);
       --danger: #ef4444;
-      --radius: 12px;
-      --radius-sm: 8px;
+      --radius: 14px;
+      --radius-sm: 9px;
       --space-1: 4px;
       --space-2: 8px;
       --space-3: 12px;
@@ -28,6 +33,48 @@
       --space-8: 32px;
       --font: -apple-system, BlinkMacSystemFont, "Sarabun", "Noto Sans Thai", "Segoe UI", Roboto, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      /* Default Tab Accent (Tab 1: Indigo) */
+      --tab-accent: #818cf8;
+      --tab-accent-strong: #6366f1;
+      --tab-accent-soft: rgba(129, 140, 248, 0.12);
+      --tab-accent-border: rgba(129, 140, 248, 0.35);
+    }
+
+    /* Color-Coding Per Main Category (Option A) */
+    #tab-char {
+      --tab-accent: #818cf8;
+      --tab-accent-strong: #6366f1;
+      --tab-accent-soft: rgba(129, 140, 248, 0.12);
+      --tab-accent-border: rgba(129, 140, 248, 0.35);
+    }
+
+    #tab-moment {
+      --tab-accent: #34d399;
+      --tab-accent-strong: #10b981;
+      --tab-accent-soft: rgba(52, 211, 153, 0.12);
+      --tab-accent-border: rgba(52, 211, 153, 0.35);
+    }
+
+    #tab-start {
+      --tab-accent: #fbbf24;
+      --tab-accent-strong: #f59e0b;
+      --tab-accent-soft: rgba(251, 191, 36, 0.12);
+      --tab-accent-border: rgba(251, 191, 36, 0.35);
+    }
+
+    #tab-lore {
+      --tab-accent: #f472b6;
+      --tab-accent-strong: #ec4899;
+      --tab-accent-soft: rgba(244, 114, 182, 0.12);
+      --tab-accent-border: rgba(244, 114, 182, 0.35);
+    }
+
+    #tab-txt {
+      --tab-accent: #38bdf8;
+      --tab-accent-strong: #0ea5e9;
+      --tab-accent-soft: rgba(56, 189, 248, 0.12);
+      --tab-accent-border: rgba(56, 189, 248, 0.35);
     }
 
     * {
@@ -39,6 +86,7 @@
       margin: 0;
       font-family: var(--font);
       background-color: var(--bg);
+      background-image: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.08), transparent 60%);
       color: var(--ink);
       font-size: 16px;
       line-height: 1.6;
@@ -50,9 +98,10 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(10, 10, 12, 0.92);
-      backdrop-filter: blur(12px);
+      background: rgba(9, 10, 15, 0.92);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
 
     .header-inner {
@@ -78,6 +127,18 @@
       font-weight: 700;
       letter-spacing: -0.01em;
       color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-title::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 22px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #818cf8, #34d399);
     }
 
     .header-actions {
@@ -86,7 +147,7 @@
       gap: var(--space-2);
     }
 
-    /* Main Mode Navigation Tabs */
+    /* Main Mode Navigation Tabs with Category Color Coding */
     .mode-tabs {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -99,6 +160,7 @@
       background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
+      border-bottom: 3px solid transparent;
       border-radius: var(--radius-sm);
       padding: 10px 12px;
       font: inherit;
@@ -112,13 +174,22 @@
 
     .mode-tab:hover {
       color: var(--ink);
-      border-color: #3f3f4e;
+      background: var(--surface-elevated);
+      border-color: #383e56;
     }
 
+    .mode-tab[data-tab="tab-char"] { --btn-tab-color: #818cf8; --btn-tab-bg: rgba(129, 140, 248, 0.15); }
+    .mode-tab[data-tab="tab-moment"] { --btn-tab-color: #34d399; --btn-tab-bg: rgba(52, 211, 153, 0.15); }
+    .mode-tab[data-tab="tab-start"] { --btn-tab-color: #fbbf24; --btn-tab-bg: rgba(251, 191, 36, 0.15); }
+    .mode-tab[data-tab="tab-lore"] { --btn-tab-color: #f472b6; --btn-tab-bg: rgba(244, 114, 182, 0.15); }
+    .mode-tab[data-tab="tab-txt"] { --btn-tab-color: #38bdf8; --btn-tab-bg: rgba(56, 189, 248, 0.15); }
+
     .mode-tab.active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--accent);
+      background: var(--btn-tab-bg, rgba(129, 140, 248, 0.15));
+      color: #ffffff;
+      border-color: var(--btn-tab-color, #818cf8);
+      border-bottom-width: 3px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
     }
 
     @media (max-width: 768px) {
@@ -128,8 +199,9 @@
     }
 
     .lore-entry-card {
-      background: var(--bg);
+      background: #0d0f17;
       border: 1px solid var(--border);
+      border-left: 3px solid var(--tab-accent);
       border-radius: var(--radius);
       padding: var(--space-4);
       display: flex;
@@ -146,13 +218,13 @@
       border-bottom: 1px solid var(--border);
       font-weight: 700;
       font-size: 1rem;
-      color: var(--ink);
+      color: var(--tab-accent);
       font-family: var(--mono);
     }
 
     .lore-Export-bar {
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.12), rgba(25, 28, 40, 0.9));
+      border: 1px solid rgba(244, 114, 182, 0.35);
       border-radius: var(--radius);
       padding: var(--space-4);
       display: flex;
@@ -160,7 +232,7 @@
       gap: var(--space-3);
     }
 
-    /* Quick Section Jump Bar */
+    /* Quick Section Jump Bar with Progress Counts */
     .subnav-bar {
       display: flex;
       gap: var(--space-2);
@@ -175,23 +247,47 @@
 
     .subnav-pill {
       appearance: none;
-      background: transparent;
+      background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 14px;
+      padding: 5px 12px;
       font: inherit;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
+      font-weight: 500;
       white-space: nowrap;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       transition: all 0.15s ease;
     }
 
     .subnav-pill:hover,
     .subnav-pill:focus-visible {
       color: var(--ink);
-      border-color: var(--ink);
+      border-color: var(--active-nav-color, #818cf8);
+      background: var(--surface-elevated);
       outline: none;
+    }
+
+    .subnav-pill .pill-count {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+    }
+
+    .subnav-pill.has-progress {
+      border-color: rgba(52, 211, 153, 0.4);
+      color: #e2e8f0;
+    }
+
+    .subnav-pill.has-progress .pill-count {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
     }
 
     /* Container */
@@ -211,21 +307,26 @@
       display: flex;
     }
 
-    /* Section Card */
+    /* Section Card with Color-Coded Left Accent Bar & Elevated Header */
     .section-card {
       background: var(--surface);
       border: 1px solid var(--border);
+      border-left: 4px solid var(--tab-accent);
       border-radius: var(--radius);
       padding: var(--space-5);
-      scroll-margin-top: 155px;
+      scroll-margin-top: 165px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.2s ease;
     }
 
     .section-header {
-      margin-bottom: var(--space-4);
-      padding-bottom: var(--space-3);
+      margin: calc(var(--space-5) * -1) calc(var(--space-5) * -1) var(--space-5) calc(var(--space-5) * -1);
+      padding: var(--space-4) var(--space-5);
+      background: linear-gradient(90deg, var(--tab-accent-soft), rgba(25, 28, 40, 0.3));
       border-bottom: 1px solid var(--border);
+      border-top-right-radius: var(--radius);
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: var(--space-2);
       flex-wrap: wrap;
@@ -235,13 +336,39 @@
       margin: 0;
       font-size: 1.15rem;
       font-weight: 700;
-      color: var(--ink);
+      color: var(--tab-accent);
       font-family: var(--mono);
+      letter-spacing: 0.01em;
     }
 
     .section-subtitle {
       font-size: 0.9rem;
       color: var(--muted);
+    }
+
+    .section-header-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .section-progress-badge {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .section-progress-badge.has-filled {
+      background: var(--success-bg);
+      color: #6ee7b7;
+      border-color: var(--success-border);
     }
 
     /* Form Grid & Controls */
@@ -259,6 +386,16 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .field-group.has-value {
+      background: rgba(16, 185, 129, 0.04);
+      border-color: rgba(16, 185, 129, 0.22);
     }
 
     .field-label-row {
@@ -269,39 +406,67 @@
     }
 
     .field-label {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 600;
-      color: var(--ink);
+      color: var(--label-ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       transition: color 0.15s ease;
+    }
+
+    .field-label::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--subtle);
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-group.has-value .field-label {
+      color: #ffffff;
+    }
+
+    .field-group.has-value .field-label::before {
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
     }
 
     .field-omit-btn {
       appearance: none;
-      background: var(--surface-elevated);
-      color: var(--muted);
-      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--subtle);
+      border: 1px solid #2b3044;
       border-radius: 6px;
-      padding: 3px 10px;
+      padding: 2px 9px;
       font: inherit;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.15s ease;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .field-omit-btn:hover {
-      color: var(--ink);
-      border-color: var(--ink);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.08);
     }
 
     .field-omit-btn.active {
-      background: rgba(239, 68, 68, 0.14);
+      background: rgba(239, 68, 68, 0.16);
       color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.45);
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .field-group.is-excluded {
+      background: rgba(15, 15, 20, 0.5);
+      border-color: transparent;
     }
 
     .field-group.is-excluded .field-label,
@@ -310,25 +475,30 @@
       text-decoration: line-through;
     }
 
+    .field-group.is-excluded .field-label::before {
+      background: var(--danger);
+      box-shadow: none;
+    }
+
     input[type="text"]:disabled,
     textarea:disabled {
-      opacity: 0.38;
+      opacity: 0.35;
       cursor: not-allowed;
-      background: #0d0d10;
+      background: #08090d;
       color: var(--subtle);
-      border-color: #1f1f26;
+      border-color: #181a24;
     }
 
     .chip-btn:disabled,
     .btn-add:disabled,
     .btn-icon-remove:disabled {
-      opacity: 0.35;
+      opacity: 0.3;
       cursor: not-allowed;
       pointer-events: none;
     }
 
     .field-hint {
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       color: var(--muted);
       margin-top: -2px;
     }
@@ -336,15 +506,23 @@
     input[type="text"],
     textarea {
       width: 100%;
-      background: var(--bg);
+      background: #0b0d14;
       color: var(--ink);
-      border: 1px solid var(--border);
+      border: 1px solid #2b3044;
       border-radius: var(--radius-sm);
       padding: 12px 14px;
       font: inherit;
-      font-size: 1rem; /* >=16px prevents mobile zoom and ensures high readability */
+      font-size: 1rem;
       line-height: 1.5;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .field-group.has-value input[type="text"]:not(:disabled),
+    .field-group.has-value textarea:not(:disabled),
+    input[type="text"].has-value:not(:disabled),
+    textarea.has-value:not(:disabled) {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: #0d1218;
     }
 
     textarea {
@@ -354,16 +532,17 @@
 
     input[type="text"]::placeholder,
     textarea::placeholder {
-      color: var(--subtle);
+      color: #525b70;
     }
 
     input[type="text"]:focus,
     textarea:focus {
       outline: none;
-      border-color: var(--border-focus);
+      border-color: var(--tab-accent) !important;
+      box-shadow: 0 0 0 3px var(--tab-accent-soft);
     }
 
-    /* Quick Tag Suggestions (Chips) */
+    /* Quick Tag Suggestions (Chips) - Distinct Pill Tag Style */
     .chip-row {
       display: flex;
       flex-wrap: wrap;
@@ -373,22 +552,23 @@
 
     .chip-btn {
       appearance: none;
-      background: var(--surface-elevated);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 10px;
+      background: var(--tab-accent-soft);
+      color: var(--tab-accent);
+      border: 1px solid var(--tab-accent-border);
+      border-radius: 999px;
+      padding: 5px 12px;
       font: inherit;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
+      font-weight: 500;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     .chip-btn:hover,
     .chip-btn:active {
-      color: var(--ink);
-      border-color: var(--ink);
-      background: #272730;
+      color: #ffffff;
+      border-color: var(--tab-accent);
+      background: var(--tab-accent-strong);
     }
 
     /* Dynamic Repeatable Lists */
@@ -405,16 +585,19 @@
     }
 
     .dynamic-prefix {
-      color: var(--muted);
+      color: var(--tab-accent);
       font-family: var(--mono);
-      font-size: 0.95rem;
+      font-weight: 700;
+      font-size: 1rem;
       min-width: 24px;
+      text-align: center;
       user-select: none;
     }
 
     .dialogue-card {
-      background: var(--bg);
+      background: #0d0f17;
       border: 1px solid var(--border);
+      border-left: 3px solid var(--tab-accent);
       border-radius: var(--radius-sm);
       padding: var(--space-4);
       display: flex;
@@ -428,7 +611,8 @@
       justify-content: space-between;
       font-weight: 600;
       font-size: 0.95rem;
-      color: var(--muted);
+      color: var(--tab-accent);
+      font-family: var(--mono);
     }
 
     /* Buttons */
@@ -450,87 +634,61 @@
     }
 
     .btn-primary {
-      background: var(--accent);
-      color: var(--accent-ink);
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
     }
 
     .btn-primary:hover {
-      background: #e4e4e7;
+      background: linear-gradient(135deg, #818cf8, #6366f1);
     }
 
     .btn-secondary {
       background: var(--surface-elevated);
       color: var(--ink);
-      border-color: var(--border);
+      border-color: #32374d;
     }
 
     .btn-secondary:hover {
-      border-color: var(--ink);
+      border-color: var(--accent-light);
+      background: #222636;
     }
 
     .btn-add {
-      background: transparent;
-      color: var(--ink);
-      border: 1px dashed var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--tab-accent);
+      border: 1px dashed var(--tab-accent-border);
       width: 100%;
       margin-top: var(--space-2);
     }
 
     .btn-add:hover {
-      border-color: var(--ink);
-      background: var(--surface-elevated);
+      border-color: var(--tab-accent);
+      background: var(--tab-accent-soft);
+      color: #ffffff;
     }
 
     .btn-icon-remove {
       appearance: none;
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
+      background: rgba(239, 68, 68, 0.08);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.25);
       border-radius: var(--radius-sm);
       width: 42px;
       height: 42px;
       flex-shrink: 0;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: all 0.15s ease;
     }
 
     .btn-icon-remove:hover {
-      color: var(--danger);
+      background: var(--danger);
+      color: #ffffff;
       border-color: var(--danger);
-    }
-
-    /* Settings & Toggle Switch */
-    .options-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: var(--space-4);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
-      margin-bottom: var(--space-5);
-    }
-
-    .toggle-label {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      cursor: pointer;
-      font-size: 1rem;
-      font-weight: 500;
-      user-select: none;
-    }
-
-    .toggle-label input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--accent);
-      cursor: pointer;
     }
 
     /* Plain TXT View */
@@ -543,7 +701,7 @@
     .txt-output-box {
       width: 100%;
       min-height: 62vh;
-      background: #050507;
+      background: #06070b;
       color: #f4f4f6;
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -563,7 +721,7 @@
       left: 0;
       right: 0;
       z-index: 40;
-      background: rgba(14, 14, 18, 0.95);
+      background: rgba(12, 14, 22, 0.95);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       padding: var(--space-3) var(--space-4);
@@ -588,12 +746,12 @@
       flex: 1;
     }
 
-    /* Confirm Clear Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
@@ -611,6 +769,7 @@
       max-width: 420px;
       width: 100%;
       padding: var(--space-5);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     }
 
     .modal-title {
@@ -656,8 +815,8 @@
         <button type="button" class="mode-tab active" data-tab="tab-char">1. Character Sheet</button>
         <button type="button" class="mode-tab" data-tab="tab-moment">2. Moment &amp; Behavior</button>
         <button type="button" class="mode-tab" data-tab="tab-start">3. Start Chat</button>
-        <button type="button" class="mode-tab" data-tab="tab-lore">4. Lore (แยกไฟล์ได้)</button>
-        <button type="button" class="mode-tab" data-tab="tab-txt">หน้า TXT ล้วน / Export</button>
+        <button type="button" class="mode-tab" data-tab="tab-lore">4. Lore</button>
+        <button type="button" class="mode-tab" data-tab="tab-txt">Raw Text View / Export</button>
       </nav>
 
       <!-- Quick Sub-navigation inside active tab -->
@@ -1299,7 +1458,7 @@
       <div class="lore-Export-bar">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-2);">
           <div>
-            <strong style="font-size:1.05rem;">ส่งออกไฟล์ Lore แยกต่างหาก (.txt)</strong>
+            <strong style="font-size:1.05rem; color:#f472b6;">ส่งออก Lore เป็น Text File (.txt)</strong>
             <div class="field-hint" style="margin-top:2px;">สำหรับอัปโหลดเป็นไฟล์ Lorebook / World Info แยกจาก Character Sheet</div>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:var(--space-2);">
@@ -1357,23 +1516,23 @@
     <section class="view-panel" id="tab-txt">
       <div class="section-card">
         <div class="section-header">
-          <h2 class="section-title">หน้าข้อความ TXT ล้วน (พร้อม Copy / Export)</h2>
+          <h2 class="section-title">หน้า Raw Text View</h2>
           <div class="txt-filter-group" role="group" aria-label="เลือกส่วนที่จะแสดง">
-            <button type="button" class="chip-btn active-filter" data-txt-scope="all" style="color:var(--ink); border-color:var(--ink);">ทั้งหมด (All)</button>
-            <button type="button" class="chip-btn" data-txt-scope="char">เฉพาะ Character Sheet</button>
-            <button type="button" class="chip-btn" data-txt-scope="moment">เฉพาะ Moment &amp; Behavior</button>
-            <button type="button" class="chip-btn" data-txt-scope="start">เฉพาะ Start Chat</button>
-            <button type="button" class="chip-btn" data-txt-scope="lore_all">เฉพาะ Lore (ทั้งหมด)</button>
-            <button type="button" class="chip-btn" data-txt-scope="lore_char">เฉพาะ Lore: ตัวละครเสริม</button>
-            <button type="button" class="chip-btn" data-txt-scope="lore_world">เฉพาะ Lore: World Building</button>
-            <button type="button" class="chip-btn" data-txt-scope="lore_trigger">เฉพาะ Lore: Trigger Lore</button>
+            <button type="button" class="chip-btn active-filter" data-txt-scope="all" style="color:#ffffff; border-color:var(--tab-accent);">ทั้งหมด</button>
+            <button type="button" class="chip-btn" data-txt-scope="char">Character Sheet</button>
+            <button type="button" class="chip-btn" data-txt-scope="moment">Moment &amp; Behavior</button>
+            <button type="button" class="chip-btn" data-txt-scope="start">Start Chat</button>
+            <button type="button" class="chip-btn" data-txt-scope="lore_all">All Lore</button>
+            <button type="button" class="chip-btn" data-txt-scope="lore_char">Lore: ตัวละครเสริม</button>
+            <button type="button" class="chip-btn" data-txt-scope="lore_world">Lore: World Building</button>
+            <button type="button" class="chip-btn" data-txt-scope="lore_trigger">Lore: Trigger Lore</button>
           </div>
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:var(--space-2); margin-bottom:var(--space-3);">
-          <button type="button" class="btn btn-primary" id="btnCopyTxtMain">คัดลอกข้อความทั้งหมด (Copy to Clipboard)</button>
-          <button type="button" class="btn btn-secondary" id="btnDownloadTxtMain">ดาวน์โหลดไฟล์ .txt</button>
-          <button type="button" class="btn btn-secondary" id="btnDownloadLoreOnlyTxt">ดาวน์โหลดเฉพาะ Lore (.txt)</button>
+          <button type="button" class="btn btn-primary" id="btnCopyTxtMain">คัดลอกข้อความทั้งหมด</button>
+          <button type="button" class="btn btn-secondary" id="btnDownloadTxtMain">ดาวน์โหลด textfile</button>
+          <button type="button" class="btn btn-secondary" id="btnDownloadLoreOnlyTxt">ดาวน์โหลดเฉพาะ Lore</button>
         </div>
 
         <textarea id="txtPreviewArea" class="txt-output-box" readonly aria-label="ผลลัพธ์ข้อความ TXT"></textarea>
@@ -1386,7 +1545,7 @@
   <div class="bottom-bar">
     <div class="bottom-bar-inner">
       <div class="bottom-bar-actions">
-        <button type="button" class="btn btn-secondary" id="btnSwitchToTxt">ดูหน้า TXT ล้วน</button>
+        <button type="button" class="btn btn-secondary" id="btnSwitchToTxt">Raw Text View</button>
         <button type="button" class="btn btn-primary" id="btnQuickCopy">Copy to Clipboard</button>
       </div>
     </div>
@@ -1690,6 +1849,111 @@
         return btn;
       }
 
+      // Compute Section Progress (Filled / Active Total) for Section Cards & Subnav Pills
+      function computeCardProgress(card) {
+        if (!card) return null;
+        const cardId = card.id;
+
+        // Special handling for Lore sections
+        if (cardId === 'sec-lore-char') {
+          const count = ((state.lore && state.lore.chars) || []).length;
+          return { filled: count, total: count, label: `${count} รายการ`, hasProgress: count > 0 };
+        }
+        if (cardId === 'sec-lore-world') {
+          const count = ((state.lore && state.lore.worlds) || []).length;
+          return { filled: count, total: count, label: `${count} รายการ`, hasProgress: count > 0 };
+        }
+        if (cardId === 'sec-lore-trigger') {
+          const count = ((state.lore && state.lore.triggers) || []).length;
+          return { filled: count, total: count, label: `${count} รายการ`, hasProgress: count > 0 };
+        }
+
+        let filled = 0;
+        let total = 0;
+
+        // Standard [data-field] inputs inside this card
+        card.querySelectorAll('[data-field]').forEach((el) => {
+          const k = el.getAttribute('data-field');
+          if (isFieldExcluded(k)) return;
+          total += 1;
+          if ((state.fields[k] || '').trim() !== '') {
+            filled += 1;
+          }
+        });
+
+        // Dynamic lists inside this card
+        card.querySelectorAll('[data-add-list]').forEach((btn) => {
+          const listKey = btn.getAttribute('data-add-list');
+          if (isListExcluded(listKey)) return;
+          total += 1;
+          if (listKey === 'dialogues') {
+            const hasD = (state.lists.dialogues || []).some(
+              (d) => (d.user || '').trim() !== '' || (d.char || '').trim() !== ''
+            );
+            if (hasD) filled += 1;
+          } else {
+            const hasItem = (state.lists[listKey] || []).some((x) => (x || '').trim() !== '');
+            if (hasItem) filled += 1;
+          }
+        });
+
+        if (total === 0) {
+          return { filled: 0, total: 0, label: 'ตัดออกทั้งหมด', hasProgress: false };
+        }
+        return {
+          filled,
+          total,
+          label: `กรอกแล้ว ${filled}/${total}`,
+          shortLabel: `${filled}/${total}`,
+          hasProgress: filled > 0
+        };
+      }
+
+      function updateAllSectionProgressBadges() {
+        document.querySelectorAll('.section-card[data-nav-label]').forEach((card) => {
+          const header = card.querySelector('.section-header');
+          if (!header) return;
+          let badge = header.querySelector('.section-progress-badge');
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'section-progress-badge';
+            let rightWrap = header.querySelector('.section-header-right');
+            if (!rightWrap) {
+              rightWrap = document.createElement('div');
+              rightWrap.className = 'section-header-right';
+              const existingOmit = header.querySelector('[data-omit-list]');
+              if (existingOmit) {
+                rightWrap.appendChild(badge);
+                rightWrap.appendChild(existingOmit);
+              } else {
+                rightWrap.appendChild(badge);
+              }
+              header.appendChild(rightWrap);
+            } else {
+              rightWrap.insertBefore(badge, rightWrap.firstChild);
+            }
+          }
+          const stats = computeCardProgress(card);
+          if (stats) {
+            badge.textContent = stats.label;
+            badge.classList.toggle('has-filled', stats.hasProgress);
+          }
+        });
+
+        // Also update subnav pills
+        document.querySelectorAll('.subnav-pill[data-target-card]').forEach((pill) => {
+          const cardId = pill.getAttribute('data-target-card');
+          const card = document.getElementById(cardId);
+          const countEl = pill.querySelector('.pill-count');
+          if (!card || !countEl) return;
+          const stats = computeCardProgress(card);
+          if (stats) {
+            countEl.textContent = stats.shortLabel || stats.label;
+            pill.classList.toggle('has-progress', stats.hasProgress);
+          }
+        });
+      }
+
       function initDomOmitToggles() {
         // 1. Standard [data-field] inputs
         document.querySelectorAll('[data-field]').forEach((el) => {
@@ -1749,6 +2013,12 @@
           } else if (card) {
             const header = card.querySelector('.section-header');
             if (!header || header.querySelector(`[data-omit-list="${listKey}"]`)) return;
+            let rightWrap = header.querySelector('.section-header-right');
+            if (!rightWrap) {
+              rightWrap = document.createElement('div');
+              rightWrap.className = 'section-header-right';
+              header.appendChild(rightWrap);
+            }
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'field-omit-btn';
@@ -1761,7 +2031,7 @@
               syncListExcludeUI(listKey);
               updateTxtOutput();
             });
-            header.appendChild(btn);
+            rightWrap.appendChild(btn);
           }
         });
       }
@@ -1770,10 +2040,13 @@
         const el = document.querySelector(`[data-field="${key}"]`);
         if (!el) return;
         const excluded = isFieldExcluded(key);
+        const hasVal = !excluded && (el.value || '').trim() !== '';
         el.disabled = excluded;
+        el.classList.toggle('has-value', hasVal);
         const fg = el.closest('.field-group');
         if (fg) {
           fg.classList.toggle('is-excluded', excluded);
+          fg.classList.toggle('has-value', hasVal);
           fg.querySelectorAll('.chip-btn').forEach((c) => {
             c.disabled = excluded;
           });
@@ -1797,8 +2070,13 @@
           addBtn.disabled = excluded;
           const fg = addBtn.closest('.field-group');
           const card = addBtn.closest('.section-card');
-          if (fg) fg.classList.toggle('is-excluded', excluded);
-          else if (card) card.classList.toggle('is-excluded', excluded);
+          if (fg) {
+            fg.classList.toggle('is-excluded', excluded);
+            const hasAny = !excluded && (state.lists[listKey] || []).some((x) => (x || '').trim() !== '');
+            fg.classList.toggle('has-value', hasAny);
+          } else if (card) {
+            card.classList.toggle('is-excluded', excluded);
+          }
         }
       }
 
@@ -1822,10 +2100,13 @@
           input.type = 'text';
           input.value = val;
           input.disabled = excluded;
+          input.classList.toggle('has-value', !excluded && (val || '').trim() !== '');
           input.placeholder = cfg.placeholder(idx);
           input.setAttribute('aria-label', cfg.placeholder(idx));
           input.addEventListener('input', (e) => {
             state.lists[key][idx] = e.target.value;
+            input.classList.toggle('has-value', !excluded && e.target.value.trim() !== '');
+            syncListExcludeUI(key);
             saveState();
             updateTxtOutput();
           });
@@ -1894,7 +2175,7 @@
           header.appendChild(removeBtn);
 
           const userGroup = document.createElement('div');
-          userGroup.className = 'field-group';
+          userGroup.className = 'field-group' + (!excluded && (item.user || '').trim() ? ' has-value' : '');
           const userLabel = document.createElement('label');
           userLabel.className = 'field-label';
           userLabel.textContent = 'user:';
@@ -1905,6 +2186,7 @@
           userInput.placeholder = 'สิ่งที่ user พูดหรือกระทำ';
           userInput.addEventListener('input', (e) => {
             state.lists.dialogues[idx].user = e.target.value;
+            userGroup.classList.toggle('has-value', e.target.value.trim() !== '');
             saveState();
             updateTxtOutput();
           });
@@ -1912,7 +2194,7 @@
           userGroup.appendChild(userInput);
 
           const charGroup = document.createElement('div');
-          charGroup.className = 'field-group';
+          charGroup.className = 'field-group' + (!excluded && (item.char || '').trim() ? ' has-value' : '');
           const charLabel = document.createElement('label');
           charLabel.className = 'field-label';
           charLabel.textContent = 'char:';
@@ -1923,6 +2205,7 @@
           charInput.placeholder = 'สิ่งที่ตัวละครตอบกลับ';
           charInput.addEventListener('input', (e) => {
             state.lists.dialogues[idx].char = e.target.value;
+            charGroup.classList.toggle('has-value', e.target.value.trim() !== '');
             saveState();
             updateTxtOutput();
           });
@@ -1939,7 +2222,7 @@
 
       function renderLoreEmptyHint(container, text) {
         const empty = document.createElement('div');
-        empty.style.padding = '14px 16px';
+        empty.style.padding = '16px';
         empty.style.borderRadius = 'var(--radius-sm)';
         empty.style.border = '1px dashed var(--border)';
         empty.style.color = 'var(--muted)';
@@ -2009,8 +2292,9 @@
 
           fieldSpecs.forEach((spec) => {
             const isEx = Boolean(ex[spec.key]);
+            const val = item[spec.key] || '';
             const fg = document.createElement('div');
-            fg.className = 'field-group' + (spec.full ? ' field-full' : '') + (isEx ? ' is-excluded' : '');
+            fg.className = 'field-group' + (spec.full ? ' field-full' : '') + (isEx ? ' is-excluded' : (val.trim() ? ' has-value' : ''));
             const row = document.createElement('div');
             row.className = 'field-label-row';
             const lbl = document.createElement('label');
@@ -2021,11 +2305,12 @@
 
             const inp = document.createElement('input');
             inp.type = 'text';
-            inp.value = item[spec.key] || '';
+            inp.value = val;
             inp.disabled = isEx;
             inp.placeholder = spec.placeholder;
             inp.addEventListener('input', (e) => {
               state.lore.chars[idx][spec.key] = e.target.value;
+              fg.classList.toggle('has-value', !isEx && e.target.value.trim() !== '');
               if (spec.key === 'name') {
                 titleSpan.textContent = `[ตัวละครเสริม : ${e.target.value.trim() || `คนที่ ${idx + 1}`}]`;
               }
@@ -2039,8 +2324,9 @@
 
           // นิสัย (textarea)
           const isPersEx = Boolean(ex.personality);
+          const persVal = item.personality || '';
           const persGroup = document.createElement('div');
-          persGroup.className = 'field-group field-full' + (isPersEx ? ' is-excluded' : '');
+          persGroup.className = 'field-group field-full' + (isPersEx ? ' is-excluded' : (persVal.trim() ? ' has-value' : ''));
           const persRow = document.createElement('div');
           persRow.className = 'field-label-row';
           const persLabel = document.createElement('label');
@@ -2050,11 +2336,12 @@
           persRow.appendChild(createOmitBtn(isPersEx, () => toggleLoreCharEx('personality')));
 
           const persArea = document.createElement('textarea');
-          persArea.value = item.personality || '';
+          persArea.value = persVal;
           persArea.disabled = isPersEx;
           persArea.placeholder = 'เช่น เป็นพี่สาวที่ดี ดูแล{{char}}เหมือนแม่ พูดจาเรียบร้อย อ่อนหวาน มีหางเสียงทุกครั้ง';
           persArea.addEventListener('input', (e) => {
             state.lore.chars[idx].personality = e.target.value;
+            persGroup.classList.toggle('has-value', !isPersEx && e.target.value.trim() !== '');
             saveState();
             updateTxtOutput();
           });
@@ -2066,8 +2353,9 @@
 
           // [ความสัมพันธ์กับ {{char}}]
           const isRelCharEx = Boolean(ex.relChar);
+          const hasRelCharVal = !isRelCharEx && (item.relChar || []).some((x) => (x || '').trim() !== '');
           const relCharSection = document.createElement('div');
-          relCharSection.className = 'field-group' + (isRelCharEx ? ' is-excluded' : '');
+          relCharSection.className = 'field-group' + (isRelCharEx ? ' is-excluded' : (hasRelCharVal ? ' has-value' : ''));
           const relCharRow = document.createElement('div');
           relCharRow.className = 'field-label-row';
           const relCharLabel = document.createElement('label');
@@ -2092,6 +2380,8 @@
             rInput.placeholder = `รายละเอียดความสัมพันธ์กับ {{char}} ข้อที่ ${rIdx + 1}`;
             rInput.addEventListener('input', (e) => {
               state.lore.chars[idx].relChar[rIdx] = e.target.value;
+              const anyVal = state.lore.chars[idx].relChar.some((x) => (x || '').trim() !== '');
+              relCharSection.classList.toggle('has-value', !isRelCharEx && anyVal);
               saveState();
               updateTxtOutput();
             });
@@ -2133,8 +2423,9 @@
 
           // [ความสัมพันธ์กับ {{user}}]
           const isRelUserEx = Boolean(ex.relUser);
+          const hasRelUserVal = !isRelUserEx && (item.relUser || []).some((x) => (x || '').trim() !== '');
           const relUserSection = document.createElement('div');
-          relUserSection.className = 'field-group' + (isRelUserEx ? ' is-excluded' : '');
+          relUserSection.className = 'field-group' + (isRelUserEx ? ' is-excluded' : (hasRelUserVal ? ' has-value' : ''));
           const relUserRow = document.createElement('div');
           relUserRow.className = 'field-label-row';
           const relUserLabel = document.createElement('label');
@@ -2159,6 +2450,8 @@
             uInput.placeholder = 'เช่น ยังไม่เคยเจอกันมาก่อน';
             uInput.addEventListener('input', (e) => {
               state.lore.chars[idx].relUser[uIdx] = e.target.value;
+              const anyVal = state.lore.chars[idx].relUser.some((x) => (x || '').trim() !== '');
+              relUserSection.classList.toggle('has-value', !isRelUserEx && anyVal);
               saveState();
               updateTxtOutput();
             });
@@ -2254,7 +2547,7 @@
           // Entry
           const isEntryEx = Boolean(ex.entry);
           const entryGroup = document.createElement('div');
-          entryGroup.className = 'field-group field-full' + (isEntryEx ? ' is-excluded' : '');
+          entryGroup.className = 'field-group field-full' + (isEntryEx ? ' is-excluded' : ((item.entry || '').trim() ? ' has-value' : ''));
           const entryRow = document.createElement('div');
           entryRow.className = 'field-label-row';
           const entryLabel = document.createElement('label');
@@ -2269,6 +2562,7 @@
           entryInput.placeholder = 'เช่น หมู่บ้านนินจา';
           entryInput.addEventListener('input', (e) => {
             state.lore.worlds[idx].entry = e.target.value;
+            entryGroup.classList.toggle('has-value', !isEntryEx && e.target.value.trim() !== '');
             titleSpan.textContent = `Entry: ${e.target.value.trim() || `#${idx + 1}`}`;
             saveState();
             updateTxtOutput();
@@ -2280,7 +2574,7 @@
           // Keys
           const isKeysEx = Boolean(ex.keys);
           const keysGroup = document.createElement('div');
-          keysGroup.className = 'field-group field-full' + (isKeysEx ? ' is-excluded' : '');
+          keysGroup.className = 'field-group field-full' + (isKeysEx ? ' is-excluded' : ((item.keys || '').trim() ? ' has-value' : ''));
           const keysRow = document.createElement('div');
           keysRow.className = 'field-label-row';
           const keysLabel = document.createElement('label');
@@ -2295,6 +2589,7 @@
           keysInput.placeholder = 'เช่น หมู่บ้านนินจา, วิถีนินจา, ชีวิตในหมู่บ้าน';
           keysInput.addEventListener('input', (e) => {
             state.lore.worlds[idx].keys = e.target.value;
+            keysGroup.classList.toggle('has-value', !isKeysEx && e.target.value.trim() !== '');
             saveState();
             updateTxtOutput();
           });
@@ -2305,7 +2600,7 @@
           // Status
           const isStatusEx = Boolean(ex.status);
           const statusGroup = document.createElement('div');
-          statusGroup.className = 'field-group' + (isStatusEx ? ' is-excluded' : '');
+          statusGroup.className = 'field-group' + (isStatusEx ? ' is-excluded' : ((item.status || '').trim() ? ' has-value' : ''));
           const statusRow = document.createElement('div');
           statusRow.className = 'field-label-row';
           const statusLabel = document.createElement('label');
@@ -2320,6 +2615,7 @@
           statusInput.placeholder = 'Active / Inactive';
           statusInput.addEventListener('input', (e) => {
             state.lore.worlds[idx].status = e.target.value;
+            statusGroup.classList.toggle('has-value', !isStatusEx && e.target.value.trim() !== '');
             saveState();
             updateTxtOutput();
           });
@@ -2334,6 +2630,7 @@
             btn.addEventListener('click', () => {
               statusInput.value = opt;
               state.lore.worlds[idx].status = opt;
+              statusGroup.classList.add('has-value');
               saveState();
               updateTxtOutput();
             });
@@ -2347,7 +2644,7 @@
           // Visible
           const isVisEx = Boolean(ex.visible);
           const visGroup = document.createElement('div');
-          visGroup.className = 'field-group' + (isVisEx ? ' is-excluded' : '');
+          visGroup.className = 'field-group' + (isVisEx ? ' is-excluded' : ((item.visible || '').trim() ? ' has-value' : ''));
           const visRow = document.createElement('div');
           visRow.className = 'field-label-row';
           const visLabel = document.createElement('label');
@@ -2362,6 +2659,7 @@
           visInput.placeholder = 'True / False';
           visInput.addEventListener('input', (e) => {
             state.lore.worlds[idx].visible = e.target.value;
+            visGroup.classList.toggle('has-value', !isVisEx && e.target.value.trim() !== '');
             saveState();
             updateTxtOutput();
           });
@@ -2376,6 +2674,7 @@
             btn.addEventListener('click', () => {
               visInput.value = opt;
               state.lore.worlds[idx].visible = opt;
+              visGroup.classList.add('has-value');
               saveState();
               updateTxtOutput();
             });
@@ -2389,7 +2688,7 @@
           // Lore Text
           const isTextEx = Boolean(ex.loreText);
           const textGroup = document.createElement('div');
-          textGroup.className = 'field-group field-full' + (isTextEx ? ' is-excluded' : '');
+          textGroup.className = 'field-group field-full' + (isTextEx ? ' is-excluded' : ((item.loreText || '').trim() ? ' has-value' : ''));
           const textRow = document.createElement('div');
           textRow.className = 'field-label-row';
           const textLabel = document.createElement('label');
@@ -2404,6 +2703,7 @@
           textArea.placeholder = 'อธิบายองค์ความรู้ กฎเกณฑ์ของโลก สถานที่ หรือข้อมูลที่ระบบจะดึงมาใช้...';
           textArea.addEventListener('input', (e) => {
             state.lore.worlds[idx].loreText = e.target.value;
+            textGroup.classList.toggle('has-value', !isTextEx && e.target.value.trim() !== '');
             saveState();
             updateTxtOutput();
           });
@@ -2468,7 +2768,7 @@
           // Entry Name
           const isNameEx = Boolean(ex.entryName);
           const nameGroup = document.createElement('div');
-          nameGroup.className = 'field-group' + (isNameEx ? ' is-excluded' : '');
+          nameGroup.className = 'field-group' + (isNameEx ? ' is-excluded' : ((item.entryName || '').trim() ? ' has-value' : ''));
           const nameRow = document.createElement('div');
           nameRow.className = 'field-label-row';
           const nameLabel = document.createElement('label');
@@ -2483,6 +2783,7 @@
           nameInput.placeholder = 'ชื่อ เช่น ฉากจบ';
           nameInput.addEventListener('input', (e) => {
             state.lore.triggers[idx].entryName = e.target.value;
+            nameGroup.classList.toggle('has-value', !isNameEx && e.target.value.trim() !== '');
             titleSpan.textContent = `Entry Name: ${e.target.value.trim() || `#${idx + 1}`}`;
             saveState();
             updateTxtOutput();
@@ -2494,7 +2795,7 @@
           // Visible
           const isVisEx = Boolean(ex.visible);
           const visGroup = document.createElement('div');
-          visGroup.className = 'field-group' + (isVisEx ? ' is-excluded' : '');
+          visGroup.className = 'field-group' + (isVisEx ? ' is-excluded' : ((item.visible || '').trim() ? ' has-value' : ''));
           const visRow = document.createElement('div');
           visRow.className = 'field-label-row';
           const visLabel = document.createElement('label');
@@ -2509,6 +2810,7 @@
           visInput.placeholder = 'False / True';
           visInput.addEventListener('input', (e) => {
             state.lore.triggers[idx].visible = e.target.value;
+            visGroup.classList.toggle('has-value', !isVisEx && e.target.value.trim() !== '');
             saveState();
             updateTxtOutput();
           });
@@ -2523,6 +2825,7 @@
             btn.addEventListener('click', () => {
               visInput.value = opt;
               state.lore.triggers[idx].visible = opt;
+              visGroup.classList.add('has-value');
               saveState();
               updateTxtOutput();
             });
@@ -2536,7 +2839,7 @@
           // Keys :
           const isKeysEx = Boolean(ex.keys);
           const keysGroup = document.createElement('div');
-          keysGroup.className = 'field-group field-full' + (isKeysEx ? ' is-excluded' : '');
+          keysGroup.className = 'field-group field-full' + (isKeysEx ? ' is-excluded' : ((item.keys || '').trim() ? ' has-value' : ''));
           const keysRow = document.createElement('div');
           keysRow.className = 'field-label-row';
           const keysLabel = document.createElement('label');
@@ -2551,6 +2854,7 @@
           keysInput.placeholder = 'คีย์เวิร์ดที่ใช้กระตุ้น Trigger (คั่นด้วยลูกน้ำ ,)';
           keysInput.addEventListener('input', (e) => {
             state.lore.triggers[idx].keys = e.target.value;
+            keysGroup.classList.toggle('has-value', !isKeysEx && e.target.value.trim() !== '');
             saveState();
             updateTxtOutput();
           });
@@ -2562,8 +2866,9 @@
 
           // Condition: (dynamic list)
           const isCondEx = Boolean(ex.conditions);
+          const hasCondVal = !isCondEx && (item.conditions || []).some((x) => (x || '').trim() !== '');
           const condSection = document.createElement('div');
-          condSection.className = 'field-group' + (isCondEx ? ' is-excluded' : '');
+          condSection.className = 'field-group' + (isCondEx ? ' is-excluded' : (hasCondVal ? ' has-value' : ''));
           const condRow = document.createElement('div');
           condRow.className = 'field-label-row';
           const condLabel = document.createElement('label');
@@ -2590,6 +2895,8 @@
               : 'เช่น {{char}} ต้องกลับมาจากภารกิจแล้ว';
             cInput.addEventListener('input', (e) => {
               state.lore.triggers[idx].conditions[cIdx] = e.target.value;
+              const anyC = state.lore.triggers[idx].conditions.some((x) => (x || '').trim() !== '');
+              condSection.classList.toggle('has-value', !isCondEx && anyC);
               saveState();
               updateTxtOutput();
             });
@@ -2632,7 +2939,7 @@
           // Lore Text: (long branching text with helper chips)
           const isTextEx = Boolean(ex.loreText);
           const textGroup = document.createElement('div');
-          textGroup.className = 'field-group' + (isTextEx ? ' is-excluded' : '');
+          textGroup.className = 'field-group' + (isTextEx ? ' is-excluded' : ((item.loreText || '').trim() ? ' has-value' : ''));
           const textRow = document.createElement('div');
           textRow.className = 'field-label-row';
           const textLabel = document.createElement('label');
@@ -2647,6 +2954,7 @@
           textArea.placeholder = 'หลังจาก {{char}} กลับจากภารกิจนอกหมู่บ้าน เธอจะถาม {{user}} ว่า “สอบผ่านแล้วหรือยัง?”\n\n### หาก {{user}} ตอบว่า “สอบผ่านแล้ว”\n→ {{char}} จะมอง {{user}} เป็นสหายนินจาอย่างแท้จริง';
           textArea.addEventListener('input', (e) => {
             state.lore.triggers[idx].loreText = e.target.value;
+            textGroup.classList.toggle('has-value', !isTextEx && e.target.value.trim() !== '');
             saveState();
             updateTxtOutput();
           });
@@ -2662,6 +2970,7 @@
             const snippet = (textArea.value && !textArea.value.endsWith('\n') ? '\n\n' : '') + '### หาก {{user}} ตอบว่า “”\n→ ';
             textArea.value += snippet;
             state.lore.triggers[idx].loreText = textArea.value;
+            textGroup.classList.add('has-value');
             saveState();
             updateTxtOutput();
             textArea.focus();
@@ -2676,6 +2985,7 @@
             const snippet = (textArea.value && !textArea.value.endsWith('\n') ? '\n' : '') + '→ ';
             textArea.value += snippet;
             state.lore.triggers[idx].loreText = textArea.value;
+            textGroup.classList.add('has-value');
             saveState();
             updateTxtOutput();
             textArea.focus();
@@ -2771,7 +3081,6 @@
         const skills = formatBulletSection('[Skill&Ability]', 'skills', 3);
         if (skills) blocks.push(skills);
 
-        // [traits] has traits bullets + priorities bullets + least important
         const includeTraits = !isListExcluded('traits');
         const includePrio = !isListExcluded('priorities');
         const includeLeast = !isFieldExcluded('tr_least');
@@ -2828,7 +3137,6 @@
         const etc = formatBulletSection('[ETC]', 'etc', 3);
         if (etc) blocks.push(etc);
 
-        // [Example Dialogue]
         if (!isListExcluded('dialogues')) {
           const dialogues = state.lists.dialogues || [];
           const dLines = ['[Example Dialogue]'];
@@ -3074,9 +3382,10 @@
         if (area) {
           area.value = generateFullTxt();
         }
+        updateAllSectionProgressBadges();
       }
 
-      // Subnav pills builder for quick mobile jumping
+      // Subnav pills builder with live progress counter
       function updateSubnav(activeTabId) {
         const subnav = document.getElementById('subnavBar');
         subnav.innerHTML = '';
@@ -3094,12 +3403,24 @@
           const pill = document.createElement('button');
           pill.type = 'button';
           pill.className = 'subnav-pill';
-          pill.textContent = card.getAttribute('data-nav-label');
+          pill.setAttribute('data-target-card', card.id);
+
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = card.getAttribute('data-nav-label');
+
+          const countSpan = document.createElement('span');
+          countSpan.className = 'pill-count';
+
+          pill.appendChild(labelSpan);
+          pill.appendChild(countSpan);
+
           pill.addEventListener('click', () => {
             card.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
           subnav.appendChild(pill);
         });
+
+        updateAllSectionProgressBadges();
       }
 
       function switchTab(tabId) {
@@ -3132,7 +3453,6 @@
         }
       }
 
-      // Copy to clipboard helper with button state feedback
       function copyCurrentTxt(triggerBtn) {
         const txt = generateFullTxt();
         copyTextWithFeedback(txt, triggerBtn);
@@ -3189,8 +3509,9 @@
         state.txtScope = scopeVal;
         document.querySelectorAll('[data-txt-scope]').forEach((b) => {
           const isSelected = b.getAttribute('data-txt-scope') === state.txtScope;
-          b.style.color = isSelected ? 'var(--ink)' : 'var(--muted)';
-          b.style.borderColor = isSelected ? 'var(--ink)' : 'var(--border)';
+          b.style.color = isSelected ? '#ffffff' : 'var(--tab-accent)';
+          b.style.borderColor = isSelected ? 'var(--tab-accent)' : 'var(--tab-accent-border)';
+          b.style.background = isSelected ? 'var(--tab-accent-strong)' : 'var(--tab-accent-soft)';
         });
         saveState();
         updateTxtOutput();
@@ -3210,6 +3531,7 @@
           el.addEventListener('input', (e) => {
             const key = el.getAttribute('data-field');
             state.fields[key] = e.target.value;
+            syncFieldExcludeUI(key);
             saveState();
             updateTxtOutput();
           });
@@ -3296,6 +3618,7 @@
                 input.value = `${current} / ${chipText}`;
               }
               state.fields[targetId] = input.value;
+              syncFieldExcludeUI(targetId);
               saveState();
               updateTxtOutput();
             });
