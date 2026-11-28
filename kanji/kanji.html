@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<title>Easy Thai Kanji Lesson</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#22223b;--muted:#8a8a9e;--bad:#d94f4f;--ok:#2a9d8f;--line:#d9d4ca;--sel:#f4a261;--tray:#ebe7df}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Hiragino Sans","Noto Sans JP","Noto Sans Thai",system-ui,sans-serif;background:var(--bg);color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#app{max-width:520px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}
+header h1{font-size:17px;margin:0;flex:1;padding-left:4px}
+.back{border:0;background:none;font-size:28px;line-height:1;padding:2px 10px;color:var(--ink)}
+main{flex:1;overflow-y:auto;padding:4px 16px 16px}
+footer{background:var(--tray);border-radius:20px 20px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.btn{display:inline-block;border:0;border-radius:14px;padding:14px 18px;font:inherit;font-weight:700;font-size:16px;background:var(--ink);color:#fff;text-align:center}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.full{width:100%}
+.btns{display:flex;gap:10px}.btns .btn{flex:1}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:0 0 8px}
+/* home */
+.lesson{display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left;font:inherit;color:inherit;background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.lesson .no{font-weight:700;font-size:20px;color:var(--sel);min-width:28px}
+.lesson .t{flex:1}
+.lesson .k{font-size:14px;color:var(--muted)}
+.done{color:var(--ok);font-weight:700;font-size:20px}
+/* part 1 */
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;border:2px solid transparent}
+.row.active{border-color:var(--sel)}
+.row.solved{background:#e6f4f1}
+.row.bad{border-color:var(--bad)}
+.kj{font-size:26px;font-weight:700;min-width:86px}
+.info{flex:1;min-width:0}
+.slots{display:flex;flex-wrap:wrap;gap:4px}
+.slot{width:36px;height:40px;border:2px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:21px}
+.slot.f{border-style:solid;border-color:var(--ink);background:#fff}
+.solved .slot{border-color:var(--ok);color:var(--ok)}
+.mean{font-size:13px;color:var(--muted);margin-top:4px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{width:46px;height:50px;font-size:24px;font-family:inherit;color:var(--ink);border:0;border-radius:10px;background:#fff;box-shadow:0 3px 0 #cfc9bd}
+.tile:active,.piece:active{transform:translateY(2px);box-shadow:0 1px 0 #cfc9bd}
+.tile.used{visibility:hidden}
+/* part 2 */
+.line{display:flex;gap:8px;margin-bottom:12px;align-items:flex-start}
+.line.b{flex-direction:row-reverse}
+.sp{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.line.b .sp{background:var(--sel)}
+.bub{background:var(--card);border-radius:14px;padding:10px 12px;max-width:85%;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.jp{font-size:20px;line-height:1.6}
+.kana{font-size:13px;color:var(--muted)}
+.th{font-size:14px;margin-top:4px}
+.blank{display:inline-block;min-width:2.4em;padding:0 6px;text-align:center;border-bottom:3px solid var(--sel);color:var(--sel);font-weight:700}
+.blank.ok{color:var(--ok);border-color:var(--ok)}
+.blank.bad{color:var(--bad);border-color:var(--bad)}
+.kb.ok{color:var(--ok);font-weight:700}
+.tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.piece{min-width:70px;padding:12px 14px;font-size:22px;font-family:inherit;color:var(--ink);border:0;border-radius:12px;background:#fff;box-shadow:0 3px 0 #cfc9bd}
+.piece.bad{background:#fde8e8;color:var(--bad)}
+.msg{text-align:center;font-weight:700;margin-bottom:10px}
+.msg.ok{color:var(--ok)}
+/* end */
+.big{font-size:28px;font-weight:700;text-align:center;margin:16px 0 4px}
+.center{text-align:center;color:var(--muted)}
+.rv{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.rv .kj{min-width:80px}
+.rv .r{flex:1;font-size:14px}
+.shake{animation:sh .4s}
+@keyframes sh{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const LESSON_URL = 'lesson.json';
+const KEY = 'kanji5-progress';
+const CACHE_KEY = 'kanji5-lessons';
+let DATA = null, L = null, S = {}, SOURCE = '';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch {} };
+
+/* ---------- ที่เก็บข้อมูล (ถ้าเบราว์เซอร์ไม่ให้บันทึก จะเก็บในหน่วยความจำแทน) ---------- */
+const MEM = {};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return MEM[k] ?? null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { MEM[k] = v; } }
+};
+const getProg = () => { try { return JSON.parse(store.get(KEY)) || {}; } catch { return {}; } };
+const setProg = p => store.set(KEY, JSON.stringify(p));
+
+function view(title, body, foot = '', back = true, keepScroll = false) {
+  const old = $('main'); const st = keepScroll && old ? old.scrollTop : 0;
+  $('#app').innerHTML =
+    `<header>${back ? '<button class="back" onclick="home()" aria-label="กลับ">‹</button>' : ''}<h1>${title}</h1></header>` +
+    `<main>${body}</main>${foot ? `<footer>${foot}</footer>` : ''}`;
+  $('main').scrollTop = st;
+}
+
+/* ---------- โหลดบทเรียน ---------- */
+const valid = d => d && Array.isArray(d.lessons) && d.lessons.length > 0;
+
+function fetchJSON(url) {
+  return fetch(url, { cache: 'no-store' }).then(r => {
+    if (!r.ok && r.status !== 0) throw new Error('HTTP ' + r.status);
+    return r.json();
+  });
+}
+function xhrJSON(url) {
+  return new Promise((ok, no) => {
+    const x = new XMLHttpRequest();
+    x.open('GET', url);
+    x.onload = () => { try { ok(JSON.parse(x.responseText)); } catch (e) { no(e); } };
+    x.onerror = no;
+    try { x.send(); } catch (e) { no(e); }
+  });
+}
+
+async function load() {
+  const isFile = location.protocol === 'file:';
+  const url = isFile ? LESSON_URL : LESSON_URL + '?t=' + Date.now();
+
+  // 1) ลองอ่าน lesson.json ที่อยู่โฟลเดอร์เดียวกัน
+  for (const get of [fetchJSON, xhrJSON]) {
+    try {
+      const d = await get(url);
+      if (valid(d)) { DATA = d; SOURCE = 'auto'; store.set(CACHE_KEY, JSON.stringify(d)); return home(); }
+    } catch {}
+  }
+  // 2) ใช้บทเรียนชุดล่าสุดที่จำไว้
+  try {
+    const d = JSON.parse(store.get(CACHE_KEY));
+    if (valid(d)) { DATA = d; SOURCE = 'cache'; return home(); }
+  } catch {}
+  // 3) ให้เลือกไฟล์เอง
+  pickScreen();
+}
+
+function pickScreen() {
+  view('Easy Kanji Lesson',
+    `<p class="sub">ไม่พบไฟล์ lesson.json หรือเบราว์เซอร์ไม่อนุญาตให้อ่านไฟล์ในเครื่อง กรุณาเลือกไฟล์ด้วยตัวเอง</p>
+     <label class="btn full">เลือกไฟล์ lesson.json<input type="file" accept=".json,application/json" hidden onchange="readFile(this)"></label>`,
+    '', false);
+}
+
+function readFile(inp) {
+  const f = inp.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!valid(d)) throw new Error();
+      DATA = d; SOURCE = 'file';
+      store.set(CACHE_KEY, JSON.stringify(d));
+      home();
+    } catch { alert('ไฟล์ JSON ไม่ถูกต้อง'); }
+  };
+  rd.readAsText(f);
+}
+
+/* ---------- หน้าแรก ---------- */
+function home() {
+  if (!DATA) return pickScreen();
+  const p = getProg();
+  const list = DATA.lessons.map((l, i) =>
+    `<button class="lesson" onclick="start(${i})">
+       <span class="no">${i + 1}</span>
+       <span class="t"><b>${esc(l.title)}</b><br><span class="k">${l.words.map(w => esc(w.kanji)).join('・')}</span></span>
+       ${p[l.id] ? '<span class="done">✓</span>' : ''}
+     </button>`).join('');
+  const foot = SOURCE === 'auto' ? '' :
+    `<p class="note">${SOURCE === 'cache' ? 'กำลังใช้บทเรียนชุดที่บันทึกไว้ล่าสุด' : 'โหลดจากไฟล์ที่เลือก'}</p>
+     <label class="btn ghost full">โหลดไฟล์บทเรียนใหม่<input type="file" accept=".json,application/json" hidden onchange="readFile(this)"></label>`;
+  view(esc(DATA.title || 'Easy Kanji Lesson'), `<p class="sub">${DATA.lessons.length} บทเรียน · บทละ 5 คำ</p>${list}`, foot, false);
+}
+
+/* ---------- ส่วนที่ 1: เรียงฮิรางานะ ---------- */
+function start(i) {
+  L = DATA.lessons[i];
+  const chars = [];
+  L.words.forEach(w => chars.push(...w.kana));
+  S = {
+    li: i, mistakes: 0, lock: false, active: 0,
+    tiles: shuffle(chars).map((c, id) => ({ id, c, used: false })),
+    rows: L.words.map(w => ({ w, slots: Array([...w.kana].length).fill(null), solved: false }))
+  };
+  renderP1();
+}
+
+function renderP1(shake = -1) {
+  const allDone = S.rows.every(r => r.solved);
+  const rows = S.rows.map((r, i) => {
+    const cls = ['row', r.solved && 'solved', i === S.active && !r.solved && 'active', i === shake && 'bad shake'].filter(Boolean).join(' ');
+    const slots = r.slots.map((t, j) =>
+      `<span class="slot${t !== null ? ' f' : ''}" onclick="unslot(event,${i},${j})">${t !== null ? esc(S.tiles[t].c) : ''}</span>`).join('');
+    return `<div class="${cls}" onclick="setActive(${i})">
+      <div class="kj">${esc(r.w.kanji)}</div>
+      <div class="info"><div class="slots">${slots}</div>
+      <div class="mean">${r.solved ? `<b>${esc(r.w.romaji)}</b> · ` : ''}${esc(r.w.meaning)}</div></div></div>`;
+  }).join('');
+  const foot = allDone
+    ? `<button class="btn full" onclick="startP2()">ไปต่อ: เติมบทสนทนา ›</button>`
+    : `<div class="pool">${S.tiles.map(t => `<button class="tile${t.used ? ' used' : ''}" onclick="pickTile(${t.id})">${esc(t.c)}</button>`).join('')}</div>`;
+  const hint = allDone ? 'ครบแล้ว! ทวนคำอ่านอีกรอบก่อนไปต่อ' : 'แตะคันจิที่จะเติม แล้วแตะตัวอักษรด้านล่างเพื่อเรียงคำอ่าน';
+  view(`บทที่ ${S.li + 1} · ส่วนที่ 1`, `<p class="sub">${hint}</p>${rows}`, foot, true, true);
+}
+
+function pickTile(id) {
+  if (S.lock) return;
+  const t = S.tiles[id], r = S.rows[S.active];
+  if (t.used || !r || r.solved) return;
+  const j = r.slots.indexOf(null); if (j < 0) return;
+  r.slots[j] = id; t.used = true;
+  if (r.slots.includes(null)) return renderP1();
+
+  const ans = r.slots.map(x => S.tiles[x].c).join('');
+  if (ans === r.w.kana) {
+    r.solved = true; buzz(30);
+    const n = nextUnsolved(S.active); if (n >= 0) S.active = n;
+    renderP1();
+  } else {
+    S.mistakes++; S.lock = true; buzz([60, 40, 60]);
+    renderP1(S.active);
+    setTimeout(() => {
+      r.slots.forEach(x => S.tiles[x].used = false);
+      r.slots.fill(null); S.lock = false; renderP1();
+    }, 500);
+  }
+}
+function nextUnsolved(from) {
+  for (let k = 1; k <= S.rows.length; k++) { const i = (from + k) % S.rows.length; if (!S.rows[i].solved) return i; }
+  return -1;
+}
+function setActive(i) { if (S.lock || S.rows[i].solved) return; S.active = i; renderP1(); }
+function unslot(e, i, j) {
+  e.stopPropagation(); if (S.lock) return;
+  const r = S.rows[i];
+  if (r.solved || r.slots[j] === null) return setActive(i);
+  S.tiles[r.slots[j]].used = false; r.slots[j] = null; S.active = i; renderP1();
+}
+
+/* ---------- ส่วนที่ 2: เติมบทสนทนา ---------- */
+function startP2() {
+  S.dlg = shuffle(L.dialogues); S.di = 0; S.state = ''; S.wrong = -1;
+  S.pieces = shuffle(L.words.map((_, i) => i));
+  renderP2();
+}
+
+function renderP2() {
+  const d = S.dlg[S.di];
+  const w = L.words.find(x => x.id === d.answer);
+  const right = S.state === 'right';
+  const blank = right ? `<span class="blank ok">${esc(w.kanji)}</span>`
+                      : `<span class="blank${S.state === 'wrong' ? ' bad shake' : ''}">？</span>`;
+  const kb = right ? `<span class="kb ok">${esc(w.kana)}</span>` : `<span class="kb">＿＿</span>`;
+  const fill = (s, b) => esc(s).replace('{_}', b);
+  const lines = d.lines.map(l =>
+    `<div class="line${l.speaker === 'B' ? ' b' : ''}"><div class="sp">${esc(l.speaker)}</div>
+      <div class="bub"><div class="jp">${fill(l.jp, blank)}</div><div class="kana">${fill(l.kana, kb)}</div><div class="th">${esc(l.th)}</div></div></div>`).join('');
+  const foot = right
+    ? `<div class="msg ok">ถูกต้อง! ${esc(w.kanji)} = ${esc(w.kana)} (${esc(w.romaji)}) = ${esc(w.meaning)}</div>
+       <button class="btn full" onclick="nextDialogue()">${S.di + 1 < S.dlg.length ? 'บทสนทนาถัดไป ›' : 'ดูผลลัพธ์ ›'}</button>`
+    : `<div class="tray">${S.pieces.map(i =>
+        `<button class="piece${S.state === 'wrong' && S.wrong === i ? ' bad shake' : ''}" onclick="placePiece(${i})">${esc(L.words[i].kanji)}</button>`).join('')}</div>`;
+  view(`บทที่ ${S.li + 1} · ส่วนที่ 2 (${S.di + 1}/${S.dlg.length})`,
+       `<p class="sub">เลือกคันจิมาเติมในช่องว่างให้ถูก</p>${lines}`, foot);
+}
+
+function placePiece(i) {
+  const ai = L.words.findIndex(w => w.id === S.dlg[S.di].answer);
+  if (i === ai) { S.state = 'right'; S.pieces = S.pieces.filter(x => x !== i); buzz(30); }
+  else { S.state = 'wrong'; S.wrong = i; S.mistakes++; buzz([60, 40, 60]); }
+  renderP2();
+}
+function nextDialogue() {
+  S.di++; S.state = ''; S.wrong = -1;
+  S.di >= S.dlg.length ? finish() : renderP2();
+}
+
+/* ---------- จบบท ---------- */
+function finish() {
+  // แสดงผลลัพธ์ก่อนเสมอ
+  const review = L.words.map(w =>
+    `<div class="rv"><span class="kj">${esc(w.kanji)}</span><span class="r">${esc(w.kana)} · ${esc(w.romaji)}<br><b>${esc(w.meaning)}</b></span></div>`).join('');
+  const hasNext = S.li + 1 < DATA.lessons.length;
+  view('จบบทเรียน',
+    `<div class="big">${S.mistakes === 0 ? 'สมบูรณ์แบบ!' : 'ผ่านแล้ว!'}</div>
+     <p class="center">ผิดทั้งหมด ${S.mistakes} ครั้ง</p>${review}`,
+    `<div class="btns"><button class="btn ghost" onclick="start(${S.li})">เล่นซ้ำ</button>
+     <button class="btn" onclick="${hasNext ? `start(${S.li + 1})` : 'home()'}">${hasNext ? 'บทถัดไป ›' : 'หน้าแรก'}</button></div>`);
+
+  // แล้วค่อยบันทึก ถ้าบันทึกไม่ได้ก็ไม่กระทบการเล่น
+  try {
+    const p = getProg(), prev = p[L.id];
+    p[L.id] = { done: true, best: prev && typeof prev.best === 'number' ? Math.min(prev.best, S.mistakes) : S.mistakes };
+    setProg(p);
+  } catch {}
+}
+
+load();
+</script>
+</body>
+</html>
