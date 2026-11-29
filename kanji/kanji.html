@@ -213,6 +213,46 @@ footer {
   color: var(--muted);
   font-weight: 600;
 }
+.acc {
+  margin-bottom: 12px;
+}
+.acc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 1px solid var(--card-border);
+  background: rgba(244, 231, 214, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 18px;
+  padding: 14px 16px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.acc-head:hover {
+  border-color: #d4b595;
+}
+.acc-icon {
+  font-size: 14px;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+.acc.open .acc-icon {
+  transform: rotate(180deg);
+}
+.acc-body {
+  display: none;
+  padding: 10px 4px 2px;
+}
+.acc.open .acc-body {
+  display: block;
+}
 
 /* Part 1: Reading Slots */
 .row {
@@ -670,25 +710,63 @@ function readFile(inp) {
 }
 
 /* ---------- หน้าแรก ---------- */
-function home() {
+let OPEN_ACC = null;
+
+function toggleAcc(g) {
+  if (!OPEN_ACC) OPEN_ACC = new Set([0]);
+  if (OPEN_ACC.has(g)) OPEN_ACC.delete(g);
+  else OPEN_ACC.add(g);
+  home(true);
+}
+
+function home(keepScroll = false) {
   if (!DATA) return pickScreen();
   const p = getProg();
-  const list = DATA.lessons.map((l, i) => {
-    const rec = p[l.id];
-    let badgeHtml = `<span class="badge unstarted">ยังไม่เริ่ม</span>`;
-    if (rec && rec.done) {
-      if (rec.best === 0) {
-        badgeHtml = `<span class="badge perfect">✨ Perfect</span>`;
-      } else {
-        badgeHtml = `<span class="badge mistakes">ผิด ${rec.best} ครั้ง</span>`;
+  const size = 10;
+  const totalGroups = Math.ceil(DATA.lessons.length / size);
+
+  if (!OPEN_ACC) {
+    const defGroup = typeof S.li === 'number' ? Math.floor(S.li / size) : 0;
+    OPEN_ACC = new Set([Math.min(defGroup, Math.max(0, totalGroups - 1))]);
+  }
+
+  const groups = [];
+  for (let g = 0; g < totalGroups; g++) {
+    const startIdx = g * size;
+    const slice = DATA.lessons.slice(startIdx, startIdx + size);
+    const startNo = startIdx + 1;
+    const endNo = startIdx + slice.length;
+    const isOpen = OPEN_ACC.has(g);
+
+    const itemsHtml = slice.map((l, idx) => {
+      const i = startIdx + idx;
+      const rec = p[l.id];
+      let badgeHtml = `<span class="badge unstarted">ยังไม่เริ่ม</span>`;
+      if (rec && rec.done) {
+        if (rec.best === 0) {
+          badgeHtml = `<span class="badge perfect">✨ Perfect</span>`;
+        } else {
+          badgeHtml = `<span class="badge mistakes">ผิด ${rec.best} ครั้ง</span>`;
+        }
       }
-    }
-    return `<button class="lesson" onclick="start(${i})">
-       <span class="no">${i + 1}</span>
-       <span class="t"><b>${esc(l.title)}</b><span class="k">${l.words.map(w => esc(w.kanji)).join(' ・ ')}</span></span>
-       ${badgeHtml}
-     </button>`;
-  }).join('');
+      return `<button class="lesson" onclick="start(${i})">
+         <span class="no">${i + 1}</span>
+         <span class="t"><b>${esc(l.title)}</b><span class="k">${l.words.map(w => esc(w.kanji)).join(' ・ ')}</span></span>
+         ${badgeHtml}
+       </button>`;
+    }).join('');
+
+    groups.push(
+      `<div class="acc${isOpen ? ' open' : ''}">
+         <button class="acc-head" onclick="toggleAcc(${g})" aria-expanded="${isOpen}">
+           <span>บทที่ ${startNo} – ${endNo}</span>
+           <span class="acc-icon">▼</span>
+         </button>
+         <div class="acc-body">${itemsHtml}</div>
+       </div>`
+    );
+  }
+  const list = groups.join('');
 
   let noteText = '';
   if (SOURCE === 'cache') noteText = 'กำลังใช้บทเรียนชุดที่บันทึกไว้ล่าสุด';
@@ -698,7 +776,7 @@ function home() {
   const foot = SOURCE === 'auto' ? '' :
     `<p class="note">${noteText}</p>
      <label class="btn ghost full">เลือกไฟล์ lesson.json<input type="file" accept=".json,application/json" hidden onchange="readFile(this)"></label>`;
-  view(esc(DATA.title || 'Easy Kanji Lesson'), `<p class="sub">${DATA.lessons.length} บทเรียน · บทละ ${DATA.lessons[0]?.words?.length || 5} คำ</p>${list}`, foot, false);
+  view(esc(DATA.title || 'Easy Kanji Lesson'), `<p class="sub">${DATA.lessons.length} บทเรียน · บทละ ${DATA.lessons[0]?.words?.length || 5} คำ</p>${list}`, foot, false, keepScroll);
 }
 
 /* ---------- ส่วนที่ 1: เรียงฮิรางานะ ---------- */
