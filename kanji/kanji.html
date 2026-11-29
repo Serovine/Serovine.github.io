@@ -3,73 +3,522 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f4ef">
+<meta name="theme-color" content="#e5d0b8">
 <title>Easy Thai Kanji Lesson</title>
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#22223b;--muted:#8a8a9e;--bad:#d94f4f;--ok:#2a9d8f;--line:#d9d4ca;--sel:#f4a261;--tray:#ebe7df}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
-body{font-family:"Hiragino Sans","Noto Sans JP","Noto Sans Thai",system-ui,sans-serif;background:var(--bg);color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#app{max-width:520px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}
-header h1{font-size:17px;margin:0;flex:1;padding-left:4px}
-.back{border:0;background:none;font-size:28px;line-height:1;padding:2px 10px;color:var(--ink)}
-main{flex:1;overflow-y:auto;padding:4px 16px 16px}
-footer{background:var(--tray);border-radius:20px 20px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
-.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
-.btn{display:inline-block;border:0;border-radius:14px;padding:14px 18px;font:inherit;font-weight:700;font-size:16px;background:var(--ink);color:#fff;text-align:center}
-.btn.ghost{background:#fff;color:var(--ink)}
-.btn.full{width:100%}
-.btns{display:flex;gap:10px}.btns .btn{flex:1}
-.note{font-size:13px;color:var(--muted);text-align:center;margin:0 0 8px}
-/* home */
-.lesson{display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left;font:inherit;color:inherit;background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.lesson .no{font-weight:700;font-size:20px;color:var(--sel);min-width:28px}
-.lesson .t{flex:1}
-.lesson .k{font-size:14px;color:var(--muted)}
-.done{color:var(--ok);font-weight:700;font-size:20px}
-/* part 1 */
-.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;border:2px solid transparent}
-.row.active{border-color:var(--sel)}
-.row.solved{background:#e6f4f1}
-.row.bad{border-color:var(--bad)}
-.kj{font-size:26px;font-weight:700;min-width:86px}
-.info{flex:1;min-width:0}
-.slots{display:flex;flex-wrap:wrap;gap:4px}
-.slot{width:36px;height:40px;border:2px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:21px}
-.slot.f{border-style:solid;border-color:var(--ink);background:#fff}
-.solved .slot{border-color:var(--ok);color:var(--ok)}
-.mean{font-size:13px;color:var(--muted);margin-top:4px}
-.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.tile{width:46px;height:50px;font-size:24px;font-family:inherit;color:var(--ink);border:0;border-radius:10px;background:#fff;box-shadow:0 3px 0 #cfc9bd}
-.tile:active,.piece:active{transform:translateY(2px);box-shadow:0 1px 0 #cfc9bd}
-.tile.used{visibility:hidden}
-/* part 2 */
-.line{display:flex;gap:8px;margin-bottom:12px;align-items:flex-start}
-.line.b{flex-direction:row-reverse}
-.sp{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
-.line.b .sp{background:var(--sel)}
-.bub{background:var(--card);border-radius:14px;padding:10px 12px;max-width:85%;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.jp{font-size:20px;line-height:1.6}
-.kana{font-size:13px;color:var(--muted)}
-.th{font-size:14px;margin-top:4px}
-.blank{display:inline-block;min-width:2.4em;padding:0 6px;text-align:center;border-bottom:3px solid var(--sel);color:var(--sel);font-weight:700}
-.blank.ok{color:var(--ok);border-color:var(--ok)}
-.blank.bad{color:var(--bad);border-color:var(--bad)}
-.kb.ok{color:var(--ok);font-weight:700}
-.tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.piece{min-width:70px;padding:12px 14px;font-size:22px;font-family:inherit;color:var(--ink);border:0;border-radius:12px;background:#fff;box-shadow:0 3px 0 #cfc9bd}
-.piece.bad{background:#fde8e8;color:var(--bad)}
-.msg{text-align:center;font-weight:700;margin-bottom:10px}
-.msg.ok{color:var(--ok)}
-/* end */
-.big{font-size:28px;font-weight:700;text-align:center;margin:16px 0 4px}
-.center{text-align:center;color:var(--muted)}
-.rv{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:8px}
-.rv .kj{min-width:80px}
-.rv .r{flex:1;font-size:14px}
-.shake{animation:sh .4s}
-@keyframes sh{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+:root {
+  --bg-grad: linear-gradient(145deg, #ead7c3 0%, #dfc7ab 50%, #e8d5c1 100%);
+  --card: rgba(250, 242, 231, 0.82);
+  --card-solid: #faf2e7;
+  --card-border: rgba(255, 248, 238, 0.68);
+  --ink: #4a3222;
+  --muted: #8a6b52;
+  --line: #d6bfa6;
+  --primary: #b86b35;
+  --primary-soft: #f3e2ce;
+  --sel: #c47438;
+  --sel-soft: #f5e4d0;
+  --ok: #3d7a5a;
+  --ok-bg: rgba(220, 237, 223, 0.88);
+  --ok-border: #8ec2a3;
+  --bad: #b84a39;
+  --bad-bg: rgba(245, 221, 214, 0.9);
+  --bad-border: #dfa398;
+  --tray: rgba(244, 232, 217, 0.9);
+  --shadow: 0 8px 24px rgba(92, 58, 33, 0.09), 0 2px 6px rgba(92, 58, 33, 0.05);
+  --tile-shadow: 0 4px 0 #cbb299;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Hiragino Sans", "Noto Sans JP", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+  background: var(--bg-grad);
+  background-attachment: fixed;
+  color: var(--ink);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#app {
+  max-width: 540px;
+  margin: 0 auto;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 8px;
+}
+header h1 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  flex: 1;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.back {
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(92, 58, 33, 0.07);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.back:active { transform: scale(0.94); }
+main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 16px 20px;
+}
+footer {
+  background: var(--tray);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--card-border);
+  border-radius: 24px 24px 0 0;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 24px rgba(92, 58, 33, 0.08);
+}
+.sub {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 16px;
+  padding: 14px 20px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  background: linear-gradient(135deg, #c97a3e 0%, #a85c29 100%);
+  color: #fffaf3;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(148, 82, 36, 0.28);
+  transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.15s ease;
+}
+.btn:active { transform: translateY(1px); box-shadow: 0 3px 10px rgba(148, 82, 36, 0.2); }
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.btn.ghost {
+  background: rgba(252, 245, 236, 0.88);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 8px rgba(92, 58, 33, 0.05);
+}
+.btn.full { width: 100%; }
+.btns { display: flex; gap: 10px; }
+.btns .btn { flex: 1; }
+.note {
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+  margin: 0 0 10px;
+}
+
+/* Home Screen */
+.lesson {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  border: 1px solid var(--card-border);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.lesson:hover {
+  border-color: #d4b595;
+}
+.lesson:active {
+  transform: scale(0.985);
+}
+.lesson .no {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #f3dfc1;
+  color: #9e5824;
+  font-weight: 700;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.lesson .t { flex: 1; min-width: 0; }
+.lesson .t b { font-size: 16px; display: block; margin-bottom: 3px; }
+.lesson .k {
+  font-size: 13.5px;
+  color: var(--muted);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.badge {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge.perfect {
+  background: linear-gradient(135deg, #f9e090 0%, #f3c677 55%, #e8b065 100%);
+  color: #59381c;
+  border: 1px solid rgba(255, 246, 224, 0.9);
+  box-shadow: 0 2px 8px rgba(176, 118, 48, 0.22);
+}
+.badge.mistakes {
+  background: rgba(244, 218, 210, 0.88);
+  color: #a34435;
+  border: 1px solid #e2b0a6;
+}
+.badge.unstarted {
+  background: rgba(232, 216, 198, 0.75);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Part 1: Reading Slots */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border: 2px solid var(--card-border);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.row.active {
+  border-color: var(--sel);
+  background: rgba(253, 247, 239, 0.94);
+}
+.row.solved {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  cursor: default;
+}
+.row.bad {
+  background: var(--bad-bg);
+  border-color: var(--bad-border);
+}
+.kj {
+  font-size: 26px;
+  font-weight: 700;
+  min-width: 88px;
+  color: var(--ink);
+}
+.info { flex: 1; min-width: 0; }
+.slots { display: flex; flex-wrap: wrap; gap: 6px; }
+.slot {
+  width: 38px;
+  height: 42px;
+  border: 2px dashed #cbb094;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: rgba(253, 247, 239, 0.55);
+  transition: all 0.15s ease;
+}
+.row.active .slot:not(.f) {
+  border-color: #d1945e;
+  background: var(--sel-soft);
+}
+.slot.f {
+  border-style: solid;
+  border-color: var(--sel);
+  background: #fdf8f2;
+  color: var(--ink);
+  font-weight: 600;
+}
+.solved .slot {
+  border-style: solid;
+  border-color: var(--ok-border);
+  background: rgba(253, 249, 243, 0.92);
+  color: var(--ok);
+}
+.mean {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.tile {
+  width: 48px;
+  height: 50px;
+  font-size: 22px;
+  font-family: inherit;
+  color: var(--ink);
+  border: 1px solid #dec7af;
+  border-radius: 12px;
+  background: #fdf8f2;
+  box-shadow: var(--tile-shadow);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.tile:active, .piece:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #cbb299;
+}
+.tile.used { visibility: hidden; pointer-events: none; }
+
+/* Part 2: All 5 Dialogues */
+.dlg-card {
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid var(--card-border);
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+.dlg-card.active {
+  border-color: var(--sel);
+  background: rgba(253, 247, 239, 0.94);
+}
+.dlg-card.correct {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  cursor: default;
+}
+.dlg-card.wrong {
+  background: var(--bad-bg);
+  border-color: var(--bad-border);
+}
+.dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.dlg-status {
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.dlg-status.ok {
+  background: rgba(253, 248, 242, 0.88);
+  color: var(--ok);
+}
+.dlg-status.bad {
+  background: rgba(253, 248, 242, 0.88);
+  color: var(--bad);
+}
+.dlg-status.swap-hint {
+  background: var(--sel-soft);
+  color: var(--sel);
+}
+.line {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+  align-items: flex-start;
+}
+.line:last-child { margin-bottom: 0; }
+.line.b { flex-direction: row-reverse; }
+.sp {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #9c6239;
+  color: #fffaf3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+.line.b .sp { background: #d48744; }
+.bub {
+  background: rgba(253, 248, 241, 0.9);
+  border: 1px solid rgba(220, 198, 174, 0.85);
+  border-radius: 14px;
+  padding: 9px 12px;
+  max-width: 86%;
+}
+.jp { font-size: 18px; line-height: 1.6; }
+.kana { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.th { font-size: 13.5px; margin-top: 4px; color: #694b35; }
+.blank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.8em;
+  padding: 1px 8px;
+  margin: 0 2px;
+  text-align: center;
+  border-radius: 8px;
+  border: 2px dashed #cc9362;
+  background: var(--sel-soft);
+  color: var(--sel);
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+.blank.filled {
+  border-style: solid;
+  border-color: var(--sel);
+  background: #fdf8f2;
+  color: var(--ink);
+}
+.dlg-card.active .blank {
+  border-color: var(--sel);
+  box-shadow: 0 0 0 3px rgba(196, 116, 56, 0.2);
+}
+.blank.ok {
+  border-style: solid;
+  border-color: var(--ok);
+  background: #fdf8f2;
+  color: var(--ok);
+}
+.blank.bad {
+  border-style: solid;
+  border-color: var(--bad);
+  background: #fdf8f2;
+  color: var(--bad);
+}
+.kb {
+  color: var(--sel);
+  font-weight: 600;
+}
+.kb.ok { color: var(--ok); font-weight: 700; }
+.kb.bad { color: var(--bad); font-weight: 700; }
+
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.piece {
+  min-width: 68px;
+  padding: 10px 14px;
+  font-size: 20px;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--ink);
+  border: 1px solid #dec7af;
+  border-radius: 12px;
+  background: #fdf8f2;
+  box-shadow: var(--tile-shadow);
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+.piece.used {
+  opacity: 0.3;
+  pointer-events: none;
+  box-shadow: none;
+  transform: translateY(2px);
+}
+.msg {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.msg.ok { color: var(--ok); }
+.msg.bad { color: var(--bad); }
+
+/* End / Summary Screen */
+.hero-card {
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 20px 16px;
+  text-align: center;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.big {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 6px 0 6px;
+  color: var(--ink);
+}
+.center {
+  text-align: center;
+  color: var(--muted);
+  margin: 0;
+  font-size: 14.5px;
+}
+.rv {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+}
+.rv .kj { min-width: 82px; }
+.rv .r { flex: 1; font-size: 14px; line-height: 1.45; }
+.shake { animation: sh 0.4s; }
+@keyframes sh {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
 </style>
 </head>
 <body>
@@ -79,6 +528,56 @@ const LESSON_URL = 'lesson.json';
 const KEY = 'kanji5-progress';
 const CACHE_KEY = 'kanji5-lessons';
 let DATA = null, L = null, S = {}, SOURCE = '';
+
+/* บทเรียนตัวอย่าง (Sample Data) กรณีเปิดใช้งานโดยยังไม่มีไฟล์ lesson.json ในเครื่อง */
+const SAMPLE_DATA = {
+  title: "Easy Thai Kanji Lesson",
+  lessons: [
+    {
+      id: "sample-lesson-1",
+      title: "บทที่ 1: ผู้คนและชีวิตประจำวัน",
+      words: [
+        { id: "w1", kanji: "私", kana: "わたし", romaji: "watashi", meaning: "ฉัน, ผม" },
+        { id: "w2", kanji: "水", kana: "みず", romaji: "mizu", meaning: "น้ำ" },
+        { id: "w3", kanji: "本", kana: "ほん", romaji: "hon", meaning: "หนังสือ" },
+        { id: "w4", kanji: "友", kana: "とも", romaji: "tomo", meaning: "เพื่อน" },
+        { id: "w5", kanji: "日", kana: "ひ", romaji: "hi", meaning: "วัน, พระอาทิตย์" }
+      ],
+      dialogues: [
+        {
+          answer: "w1",
+          lines: [
+            { speaker: "A", jp: "{_}はタイ人です。", kana: "{_}はタイじんです。", th: "ฉันเป็นคนไทยครับ/ค่ะ" }
+          ]
+        },
+        {
+          answer: "w2",
+          lines: [
+            { speaker: "A", jp: "冷たい{_}をください。", kana: "つめたい{_}をください。", th: "ขอน้ำเย็นหน่อยครับ/ค่ะ" }
+          ]
+        },
+        {
+          answer: "w3",
+          lines: [
+            { speaker: "B", jp: "これは日本語の{_}です。", kana: "これはにほんごの{_}です。", th: "นี่คือหนังสือภาษาญี่ปุ่น" }
+          ]
+        },
+        {
+          answer: "w4",
+          lines: [
+            { speaker: "A", jp: "あきらくんは私の{_}だちです。", kana: "あきらくんはわたしの{_}だちです。", th: "คุณอากิระเป็นเพื่อนของฉัน" }
+          ]
+        },
+        {
+          answer: "w5",
+          lines: [
+            { speaker: "B", jp: "今日はいい{_}ですね。", kana: "きょうはいい{_}ですね。", th: "วันนี้เป็นวันที่ดีจังเลยนะ" }
+          ]
+        }
+      ]
+    }
+  ]
+};
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -137,14 +636,18 @@ async function load() {
     const d = JSON.parse(store.get(CACHE_KEY));
     if (valid(d)) { DATA = d; SOURCE = 'cache'; return home(); }
   } catch {}
-  // 3) ให้เลือกไฟล์เอง
-  pickScreen();
+  // 3) ใช้ชุดข้อมูลตัวอย่างเพื่อให้ทดสอบหน้าจอได้ทันที หรือเลือกไฟล์ lesson.json เอง
+  DATA = SAMPLE_DATA;
+  SOURCE = 'sample';
+  home();
 }
 
 function pickScreen() {
   view('Easy Kanji Lesson',
-    `<p class="sub">ไม่พบไฟล์ lesson.json หรือเบราว์เซอร์ไม่อนุญาตให้อ่านไฟล์ในเครื่อง กรุณาเลือกไฟล์ด้วยตัวเอง</p>
-     <label class="btn full">เลือกไฟล์ lesson.json<input type="file" accept=".json,application/json" hidden onchange="readFile(this)"></label>`,
+    `<div class="hero-card">
+       <p class="sub" style="margin-bottom:16px">ไม่พบไฟล์ lesson.json หรือเบราว์เซอร์ไม่อนุญาตให้อ่านไฟล์ในเครื่อง กรุณาเลือกไฟล์ด้วยตัวเอง</p>
+       <label class="btn full">เลือกไฟล์ lesson.json<input type="file" accept=".json,application/json" hidden onchange="readFile(this)"></label>
+     </div>`,
     '', false);
 }
 
@@ -158,7 +661,10 @@ function readFile(inp) {
       DATA = d; SOURCE = 'file';
       store.set(CACHE_KEY, JSON.stringify(d));
       home();
-    } catch { alert('ไฟล์ JSON ไม่ถูกต้อง'); }
+    } catch {
+      const noteEl = $('.note');
+      if (noteEl) noteEl.textContent = 'ไฟล์ JSON ไม่ถูกต้อง กรุณาเลือกไฟล์ใหม่';
+    }
   };
   rd.readAsText(f);
 }
@@ -167,16 +673,32 @@ function readFile(inp) {
 function home() {
   if (!DATA) return pickScreen();
   const p = getProg();
-  const list = DATA.lessons.map((l, i) =>
-    `<button class="lesson" onclick="start(${i})">
+  const list = DATA.lessons.map((l, i) => {
+    const rec = p[l.id];
+    let badgeHtml = `<span class="badge unstarted">ยังไม่เริ่ม</span>`;
+    if (rec && rec.done) {
+      if (rec.best === 0) {
+        badgeHtml = `<span class="badge perfect">✨ Perfect</span>`;
+      } else {
+        badgeHtml = `<span class="badge mistakes">ผิด ${rec.best} ครั้ง</span>`;
+      }
+    }
+    return `<button class="lesson" onclick="start(${i})">
        <span class="no">${i + 1}</span>
-       <span class="t"><b>${esc(l.title)}</b><br><span class="k">${l.words.map(w => esc(w.kanji)).join('・')}</span></span>
-       ${p[l.id] ? '<span class="done">✓</span>' : ''}
-     </button>`).join('');
+       <span class="t"><b>${esc(l.title)}</b><span class="k">${l.words.map(w => esc(w.kanji)).join(' ・ ')}</span></span>
+       ${badgeHtml}
+     </button>`;
+  }).join('');
+
+  let noteText = '';
+  if (SOURCE === 'cache') noteText = 'กำลังใช้บทเรียนชุดที่บันทึกไว้ล่าสุด';
+  else if (SOURCE === 'file') noteText = 'โหลดจากไฟล์ที่เลือก';
+  else if (SOURCE === 'sample') noteText = 'ข้อมูลตัวอย่าง (Sample Data) · เลือกไฟล์ lesson.json เพื่อใช้บทเรียนของคุณ';
+
   const foot = SOURCE === 'auto' ? '' :
-    `<p class="note">${SOURCE === 'cache' ? 'กำลังใช้บทเรียนชุดที่บันทึกไว้ล่าสุด' : 'โหลดจากไฟล์ที่เลือก'}</p>
-     <label class="btn ghost full">โหลดไฟล์บทเรียนใหม่<input type="file" accept=".json,application/json" hidden onchange="readFile(this)"></label>`;
-  view(esc(DATA.title || 'Easy Kanji Lesson'), `<p class="sub">${DATA.lessons.length} บทเรียน · บทละ 5 คำ</p>${list}`, foot, false);
+    `<p class="note">${noteText}</p>
+     <label class="btn ghost full">เลือกไฟล์ lesson.json<input type="file" accept=".json,application/json" hidden onchange="readFile(this)"></label>`;
+  view(esc(DATA.title || 'Easy Kanji Lesson'), `<p class="sub">${DATA.lessons.length} บทเรียน · บทละ ${DATA.lessons[0]?.words?.length || 5} คำ</p>${list}`, foot, false);
 }
 
 /* ---------- ส่วนที่ 1: เรียงฮิรางานะ ---------- */
@@ -244,57 +766,279 @@ function unslot(e, i, j) {
   S.tiles[r.slots[j]].used = false; r.slots[j] = null; S.active = i; renderP1();
 }
 
-/* ---------- ส่วนที่ 2: เติมบทสนทนา ---------- */
+/* ---------- ส่วนที่ 2: เติมคำครบทั้ง 5 ประโยคแล้วกดส่งตรวจในครั้งเดียว ---------- */
 function startP2() {
-  S.dlg = shuffle(L.dialogues); S.di = 0; S.state = ''; S.wrong = -1;
-  S.pieces = shuffle(L.words.map((_, i) => i));
+  const dlgList = shuffle(L.dialogues);
+  S.p2 = {
+    items: dlgList.map(d => ({
+      d,
+      wordIdx: null,     // index ใน L.words ที่ผู้เล่นนำมาใส่
+      status: 'idle',    // 'idle' | 'correct' | 'wrong'
+      shake: false
+    })),
+    pieces: shuffle(L.words.map((_, i) => i)),
+    activeIdx: 0,
+    checkedOnce: false,
+    allCorrect: false
+  };
   renderP2();
+}
+
+function nextEditableP2(from) {
+  const items = S.p2.items;
+  // หาข้อที่ยังว่างอยู่ก่อน
+  for (let k = 1; k <= items.length; k++) {
+    const idx = (from + k) % items.length;
+    if (items[idx].status !== 'correct' && items[idx].wordIdx === null) return idx;
+  }
+  // ถ้าไม่ว่างเลย หาข้อที่ยังไม่ถูกล็อกว่าถูก
+  for (let k = 1; k <= items.length; k++) {
+    const idx = (from + k) % items.length;
+    if (items[idx].status !== 'correct') return idx;
+  }
+  return -1;
+}
+
+function selectP2Row(idx) {
+  const p2 = S.p2;
+  if (p2.allCorrect) return;
+  const item = p2.items[idx];
+  if (!item || item.status === 'correct') return;
+
+  // กรณีเลือกช่องเดิมซ้ำ: ถ้ามีคำอยู่แล้ว ให้คืนคำลงคลังด้านล่าง
+  if (p2.activeIdx === idx && item.wordIdx !== null) {
+    item.wordIdx = null;
+    item.status = 'idle';
+    renderP2();
+    return;
+  }
+
+  // กรณีมีช่องที่เลือกค้างไว้ และทั้งคู่มีคำ (หรือช่องเดิมมีคำ) และกดอีกช่องเพื่อสลับคำกัน
+  const prevIdx = p2.activeIdx;
+  if (prevIdx !== null && prevIdx !== idx && p2.items[prevIdx] && p2.items[prevIdx].status !== 'correct') {
+    const prevItem = p2.items[prevIdx];
+    // ถ้าอยู่ในโหมดตรวจแล้ว (มีข้อผิด) หรือทั้งสองช่องมีคำอยู่แล้ว ให้สลับคำกันได้ทันที
+    if (prevItem.wordIdx !== null && item.wordIdx !== null) {
+      const tmp = prevItem.wordIdx;
+      prevItem.wordIdx = item.wordIdx;
+      item.wordIdx = tmp;
+      prevItem.status = 'idle';
+      item.status = 'idle';
+      p2.activeIdx = nextEditableP2(idx);
+      buzz(20);
+      renderP2();
+      return;
+    }
+  }
+
+  p2.activeIdx = idx;
+  renderP2();
+}
+
+function clearP2Slot(e, idx) {
+  e.stopPropagation();
+  const p2 = S.p2;
+  if (p2.allCorrect) return;
+  const item = p2.items[idx];
+  if (!item || item.status === 'correct') return;
+
+  // ถ้ากดที่ช่องว่างของอีกข้อขณะที่มีข้อที่มีคำถูกเลือกอยู่ ให้สลับคำมาใส่หรือสลับคู่กัน
+  const prevIdx = p2.activeIdx;
+  if (prevIdx !== null && prevIdx !== idx && p2.items[prevIdx] && p2.items[prevIdx].status !== 'correct' && p2.items[prevIdx].wordIdx !== null) {
+    const prevItem = p2.items[prevIdx];
+    const tmp = prevItem.wordIdx;
+    prevItem.wordIdx = item.wordIdx;
+    item.wordIdx = tmp;
+    prevItem.status = 'idle';
+    item.status = 'idle';
+    p2.activeIdx = nextEditableP2(idx);
+    buzz(20);
+    renderP2();
+    return;
+  }
+
+  // ถ้าแตะช่องเดิมที่มีคำอยู่ ให้เอาคำออกกลับลงคลัง
+  if (item.wordIdx !== null && p2.activeIdx === idx) {
+    item.wordIdx = null;
+    item.status = 'idle';
+    renderP2();
+    return;
+  }
+
+  p2.activeIdx = idx;
+  renderP2();
+}
+
+function pickP2Piece(wordIdx) {
+  const p2 = S.p2;
+  if (p2.allCorrect) return;
+  // เช็คว่าคำนี้ถูกใช้ไปแล้วในข้ออื่นหรือไม่
+  const usedIn = p2.items.findIndex(it => it.wordIdx === wordIdx);
+  if (usedIn >= 0) return;
+
+  let targetIdx = p2.activeIdx;
+  if (targetIdx === null || !p2.items[targetIdx] || p2.items[targetIdx].status === 'correct') {
+    targetIdx = nextEditableP2(0);
+  }
+  if (targetIdx < 0) return;
+
+  const item = p2.items[targetIdx];
+  item.wordIdx = wordIdx;
+  item.status = 'idle';
+  buzz(15);
+
+  const nextIdx = nextEditableP2(targetIdx);
+  p2.activeIdx = nextIdx >= 0 ? nextIdx : targetIdx;
+  renderP2();
+}
+
+function submitP2() {
+  const p2 = S.p2;
+  if (p2.items.some(it => it.wordIdx === null)) return;
+
+  let hasWrong = false;
+  p2.items.forEach(it => {
+    if (it.status === 'correct') return;
+    const chosenWord = L.words[it.wordIdx];
+    if (chosenWord && chosenWord.id === it.d.answer) {
+      it.status = 'correct';
+      it.shake = false;
+    } else {
+      it.status = 'wrong';
+      it.shake = true;
+      hasWrong = true;
+    }
+  });
+
+  p2.checkedOnce = true;
+
+  if (!hasWrong) {
+    p2.allCorrect = true;
+    p2.activeIdx = null;
+    buzz(40);
+    renderP2();
+  } else {
+    // นับจำนวนครั้งที่ผิดเพิ่ม 1 ครั้งต่อการกดส่งคำตอบ 1 รอบ
+    S.mistakes++;
+    buzz([60, 40, 60]);
+    const firstWrong = p2.items.findIndex(it => it.status === 'wrong');
+    p2.activeIdx = firstWrong >= 0 ? firstWrong : null;
+    renderP2();
+    setTimeout(() => {
+      if (S.p2) {
+        S.p2.items.forEach(it => it.shake = false);
+        renderP2();
+      }
+    }, 450);
+  }
 }
 
 function renderP2() {
-  const d = S.dlg[S.di];
-  const w = L.words.find(x => x.id === d.answer);
-  const right = S.state === 'right';
-  const blank = right ? `<span class="blank ok">${esc(w.kanji)}</span>`
-                      : `<span class="blank${S.state === 'wrong' ? ' bad shake' : ''}">？</span>`;
-  const kb = right ? `<span class="kb ok">${esc(w.kana)}</span>` : `<span class="kb">＿＿</span>`;
-  const fill = (s, b) => esc(s).replace('{_}', b);
-  const lines = d.lines.map(l =>
-    `<div class="line${l.speaker === 'B' ? ' b' : ''}"><div class="sp">${esc(l.speaker)}</div>
-      <div class="bub"><div class="jp">${fill(l.jp, blank)}</div><div class="kana">${fill(l.kana, kb)}</div><div class="th">${esc(l.th)}</div></div></div>`).join('');
-  const foot = right
-    ? `<div class="msg ok">ถูกต้อง! ${esc(w.kanji)} = ${esc(w.kana)} (${esc(w.romaji)}) = ${esc(w.meaning)}</div>
-       <button class="btn full" onclick="nextDialogue()">${S.di + 1 < S.dlg.length ? 'บทสนทนาถัดไป ›' : 'ดูผลลัพธ์ ›'}</button>`
-    : `<div class="tray">${S.pieces.map(i =>
-        `<button class="piece${S.state === 'wrong' && S.wrong === i ? ' bad shake' : ''}" onclick="placePiece(${i})">${esc(L.words[i].kanji)}</button>`).join('')}</div>`;
-  view(`บทที่ ${S.li + 1} · ส่วนที่ 2 (${S.di + 1}/${S.dlg.length})`,
-       `<p class="sub">เลือกคันจิมาเติมในช่องว่างให้ถูก</p>${lines}`, foot);
-}
+  const p2 = S.p2;
+  const usedWords = new Set(p2.items.map(it => it.wordIdx).filter(v => v !== null));
+  const allFilled = p2.items.every(it => it.wordIdx !== null);
+  const wrongCount = p2.items.filter(it => it.status === 'wrong').length;
 
-function placePiece(i) {
-  const ai = L.words.findIndex(w => w.id === S.dlg[S.di].answer);
-  if (i === ai) { S.state = 'right'; S.pieces = S.pieces.filter(x => x !== i); buzz(30); }
-  else { S.state = 'wrong'; S.wrong = i; S.mistakes++; buzz([60, 40, 60]); }
-  renderP2();
-}
-function nextDialogue() {
-  S.di++; S.state = ''; S.wrong = -1;
-  S.di >= S.dlg.length ? finish() : renderP2();
+  const cardsHtml = p2.items.map((it, idx) => {
+    const isAct = p2.activeIdx === idx && it.status !== 'correct' && !p2.allCorrect;
+    const w = it.wordIdx !== null ? L.words[it.wordIdx] : null;
+    const cardCls = [
+      'dlg-card',
+      isAct && 'active',
+      it.status === 'correct' && 'correct',
+      it.status === 'wrong' && 'wrong',
+      it.shake && 'shake'
+    ].filter(Boolean).join(' ');
+
+    const blankCls = [
+      'blank',
+      w && 'filled',
+      it.status === 'correct' && 'ok',
+      it.status === 'wrong' && 'bad'
+    ].filter(Boolean).join(' ');
+
+    const kbCls = [
+      'kb',
+      it.status === 'correct' && 'ok',
+      it.status === 'wrong' && 'bad'
+    ].filter(Boolean).join(' ');
+
+    const blankHtml = `<span class="${blankCls}" onclick="clearP2Slot(event, ${idx})">${w ? esc(w.kanji) : '？'}</span>`;
+    const kbHtml = `<span class="${kbCls}">${w ? esc(w.kana) : '＿＿'}</span>`;
+    const fill = (s, b) => esc(s).replace('{_}', b);
+
+    let statusBadge = '';
+    if (it.status === 'correct') {
+      statusBadge = `<span class="dlg-status ok">✓ ถูกต้อง (${esc(w.romaji)} = ${esc(w.meaning)})</span>`;
+    } else if (it.status === 'wrong') {
+      statusBadge = `<span class="dlg-status bad">✕ ยังไม่ถูก · แตะเพื่อสลับหรือเปลี่ยนคำ</span>`;
+    } else if (isAct && w) {
+      statusBadge = `<span class="dlg-status swap-hint">แตะข้ออื่นเพื่อสลับคำ หรือแตะซ้ำเพื่อเอาออก</span>`;
+    } else if (isAct) {
+      statusBadge = `<span class="dlg-status swap-hint">กำลังเลือกช่องนี้</span>`;
+    }
+
+    const linesHtml = it.d.lines.map(l =>
+      `<div class="line${l.speaker === 'B' ? ' b' : ''}">
+         <div class="sp">${esc(l.speaker)}</div>
+         <div class="bub">
+           <div class="jp">${fill(l.jp, blankHtml)}</div>
+           <div class="kana">${fill(l.kana, kbHtml)}</div>
+           <div class="th">${esc(l.th)}</div>
+         </div>
+       </div>`
+    ).join('');
+
+    return `<div class="${cardCls}" onclick="selectP2Row(${idx})">
+      <div class="dlg-head">
+        <span>ข้อที่ ${idx + 1}</span>
+        ${statusBadge}
+      </div>
+      ${linesHtml}
+    </div>`;
+  }).join('');
+
+  let footHtml = '';
+  if (p2.allCorrect) {
+    footHtml = `<div class="msg ok">ยอดเยี่ยม! ตอบถูกครบทั้ง ${p2.items.length} ประโยคแล้ว</div>
+                <button class="btn full" onclick="finish()">ดูผลลัพธ์ ›</button>`;
+  } else {
+    const trayHtml = `<div class="tray">${p2.pieces.map(wIdx => {
+      const isUsed = usedWords.has(wIdx);
+      return `<button class="piece${isUsed ? ' used' : ''}" onclick="pickP2Piece(${wIdx})">${esc(L.words[wIdx].kanji)}</button>`;
+    }).join('')}</div>`;
+
+    const feedbackMsg = wrongCount > 0
+      ? `<div class="msg bad">มีคำตอบที่ยังไม่ถูก ${wrongCount} ข้อ · แตะสลับคำระหว่างข้อที่ผิดแล้วส่งใหม่ได้เลย</div>`
+      : '';
+
+    const btnLabel = p2.checkedOnce ? 'ตรวจคำตอบอีกครั้ง' : 'ส่งคำตอบ';
+    footHtml = `${feedbackMsg}${trayHtml}<button class="btn full" ${allFilled ? '' : 'disabled'} onclick="submitP2()">${btnLabel}</button>`;
+  }
+
+  const subText = p2.allCorrect
+    ? 'ทบทวนประโยคทั้งหมด หรือกดดูผลลัพธ์ด้านล่าง'
+    : 'เติมคันจิให้ครบทั้ง 5 ประโยค (แตะสลับคำระหว่างข้อได้) แล้วกดส่งคำตอบ';
+
+  view(`บทที่ ${S.li + 1} · ส่วนที่ 2`, `<p class="sub">${subText}</p>${cardsHtml}`, footHtml, true, true);
 }
 
 /* ---------- จบบท ---------- */
 function finish() {
-  // แสดงผลลัพธ์ก่อนเสมอ
   const review = L.words.map(w =>
     `<div class="rv"><span class="kj">${esc(w.kanji)}</span><span class="r">${esc(w.kana)} · ${esc(w.romaji)}<br><b>${esc(w.meaning)}</b></span></div>`).join('');
   const hasNext = S.li + 1 < DATA.lessons.length;
+  const isPerfect = S.mistakes === 0;
   view('จบบทเรียน',
-    `<div class="big">${S.mistakes === 0 ? 'สมบูรณ์แบบ!' : 'ผ่านแล้ว!'}</div>
-     <p class="center">ผิดทั้งหมด ${S.mistakes} ครั้ง</p>${review}`,
+    `<div class="hero-card">
+       <span class="badge ${isPerfect ? 'perfect' : 'mistakes'}">${isPerfect ? '✨ Perfect' : `ผิด ${S.mistakes} ครั้ง`}</span>
+       <div class="big">${isPerfect ? 'สมบูรณ์แบบ!' : 'ผ่านบทเรียนแล้ว!'}</div>
+       <p class="center">${isPerfect ? 'ไม่ผิดเลยสักครั้ง เก่งมาก!' : `ตอบผิดทั้งหมด ${S.mistakes} ครั้ง`}</p>
+     </div>
+     ${review}`,
     `<div class="btns"><button class="btn ghost" onclick="start(${S.li})">เล่นซ้ำ</button>
      <button class="btn" onclick="${hasNext ? `start(${S.li + 1})` : 'home()'}">${hasNext ? 'บทถัดไป ›' : 'หน้าแรก'}</button></div>`);
 
-  // แล้วค่อยบันทึก ถ้าบันทึกไม่ได้ก็ไม่กระทบการเล่น
   try {
     const p = getProg(), prev = p[L.id];
     p[L.id] = { done: true, best: prev && typeof prev.best === 'number' ? Math.min(prev.best, S.mistakes) : S.mistakes };
