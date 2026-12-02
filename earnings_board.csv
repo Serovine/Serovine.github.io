@@ -1,17 +1,17 @@
 Symbol,Company,Earnings Date,Time,Price,6M %Change,Exchange,%Today
 RBRK,Rubrik Inc.,30-11-26,After Market,112.89,60.54%,NYSE,-13.49%
 CPRT,Copart Inc.,01-12-26,Before Market,33.2,-0.24%,NASDAQ,-3.07%
-ASAN,Asana Inc.,01-12-26,After Market,9.98,49.85%,NYSE,
-BOX,Box Inc.,01-12-26,After Market,46.78,85.27%,NYSE,
-CRDO,Credo Technology Group Holding ,01-12-26,After Market,115.57,-48.02%,NASDAQ,
-GTLB,GitLab Inc.,01-12-26,After Market,45.57,63.16%,NASDAQ,
-HQY,HealthEquity Inc.,01-12-26,After Market,96.79,6.93%,NASDAQ,
-MDB,MongoDB Inc.,01-12-26,After Market,320.12,-1.71%,NASDAQ,
-MRVL,Marvell Technology Inc.,01-12-26,After Market,140.54,-31.36%,NASDAQ,
-NTAP,NetApp Inc.,01-12-26,After Market,172.67,21.90%,NASDAQ,
-OKTA,Okta Inc.,01-12-26,After Market,207.46,119.02%,NASDAQ,
-TCOM,Trip.com Group Limited,01-12-26,After Market,40.69,-13.57%,NASDAQ,
-SIG,Signet Jewelers Limited,02-12-26,Before Market,106.08,22.79%,NYSE,
+ASAN,Asana Inc.,01-12-26,After Market,9.98,49.85%,NYSE,+11.89%
+BOX,Box Inc.,01-12-26,After Market,46.78,85.27%,NYSE,+6.72%
+CRDO,Credo Technology Group Holding ,01-12-26,After Market,115.57,-48.02%,NASDAQ,-6.64%
+GTLB,GitLab Inc.,01-12-26,After Market,45.57,63.16%,NASDAQ,+16.50%
+HQY,HealthEquity Inc.,01-12-26,After Market,96.79,6.93%,NASDAQ,+7.88%
+MDB,MongoDB Inc.,01-12-26,After Market,320.12,-1.71%,NASDAQ,-16.12%
+MRVL,Marvell Technology Inc.,01-12-26,After Market,140.54,-31.36%,NASDAQ,-2.25%
+NTAP,NetApp Inc.,01-12-26,After Market,172.67,21.90%,NASDAQ,-4.69%
+OKTA,Okta Inc.,01-12-26,After Market,207.46,119.02%,NASDAQ,-5.45%
+TCOM,Trip.com Group Limited,01-12-26,After Market,40.69,-13.57%,NASDAQ,+1.65%
+SIG,Signet Jewelers Limited,02-12-26,Before Market,106.08,22.79%,NYSE,-5.63%
 AEO,American Eagle Outfitters Inc.,02-12-26,After Market,22.65,28.24%,NYSE,
 CRM,Salesforce Inc.,02-12-26,After Market,198.21,13.00%,NYSE,
 DSGX,The Descartes Systems Group Inc,02-12-26,After Market,92.23,28.53%,NASDAQ,
