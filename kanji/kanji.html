@@ -238,6 +238,19 @@ footer {
 .acc-head:hover {
   border-color: #d4b595;
 }
+.acc-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.acc-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: #9e5824;
+  background: #f3dfc1;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
 .acc-icon {
   font-size: 14px;
   color: var(--muted);
@@ -314,6 +327,18 @@ footer {
   color: var(--ink);
   font-weight: 600;
 }
+.slot.f.locked-hint {
+  border-color: #c98a2c;
+  background: linear-gradient(145deg, #fff6db 0%, #f7e3b5 100%);
+  color: #7a4610;
+  box-shadow: 0 2px 6px rgba(184, 122, 34, 0.18);
+}
+.slot.ghost-hint {
+  border-color: #c98a2c;
+  background: rgba(255, 246, 219, 0.75);
+  color: rgba(138, 82, 24, 0.55);
+  font-weight: 700;
+}
 .solved .slot {
   border-style: solid;
   border-color: var(--ok-border);
@@ -324,6 +349,20 @@ footer {
   font-size: 13px;
   color: var(--muted);
   margin-top: 6px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hint-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7a4610;
+  background: linear-gradient(135deg, #fadf9b 0%, #f3c878 100%);
+  padding: 2px 8px;
+  border-radius: 999px;
 }
 .pool {
   display: flex;
@@ -352,6 +391,7 @@ footer {
 
 /* Part 2: All 5 Dialogues */
 .dlg-card {
+  position: relative;
   background: var(--card);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -361,11 +401,18 @@ footer {
   margin-bottom: 12px;
   box-shadow: var(--shadow);
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.dlg-card:not(.active):not(.correct):not(.wrong) {
+  opacity: 0.76;
 }
 .dlg-card.active {
-  border-color: var(--sel);
-  background: rgba(253, 247, 239, 0.94);
+  border: 3px solid var(--sel);
+  border-left: 9px solid var(--sel);
+  background: linear-gradient(145deg, #fffaf0 0%, #f8e2c4 100%);
+  box-shadow: 0 0 0 4px rgba(196, 116, 56, 0.26), 0 12px 26px rgba(148, 82, 36, 0.2);
+  transform: translateY(-2px) scale(1.012);
+  z-index: 2;
 }
 .dlg-card.correct {
   background: var(--ok-bg);
@@ -385,6 +432,14 @@ footer {
   font-weight: 700;
   color: var(--muted);
 }
+.dlg-card.active .dlg-head > span:first-child {
+  background: var(--sel);
+  color: #fffaf3;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  box-shadow: 0 2px 6px rgba(196, 116, 56, 0.25);
+}
 .dlg-status {
   font-size: 12px;
   padding: 3px 9px;
@@ -399,8 +454,10 @@ footer {
   color: var(--bad);
 }
 .dlg-status.swap-hint {
-  background: var(--sel-soft);
-  color: var(--sel);
+  background: #c47438;
+  color: #fffaf3;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(196, 116, 56, 0.24);
 }
 .line {
   display: flex;
@@ -431,6 +488,11 @@ footer {
   padding: 9px 12px;
   max-width: 86%;
 }
+.dlg-card.active .bub {
+  background: #fffdf9;
+  border-color: #d89b65;
+  box-shadow: 0 3px 10px rgba(148, 82, 36, 0.08);
+}
 .jp { font-size: 18px; line-height: 1.6; }
 .kana { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 .th { font-size: 13.5px; margin-top: 4px; color: #694b35; }
@@ -456,8 +518,15 @@ footer {
   color: var(--ink);
 }
 .dlg-card.active .blank {
-  border-color: var(--sel);
-  box-shadow: 0 0 0 3px rgba(196, 116, 56, 0.2);
+  border: 2px solid var(--sel);
+  background: #ffe8c8;
+  color: #8f4714;
+  box-shadow: 0 0 0 4px rgba(196, 116, 56, 0.28);
+  animation: pulseBlank 1.4s infinite ease-in-out;
+}
+@keyframes pulseBlank {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(196, 116, 56, 0.22); }
+  50% { box-shadow: 0 0 0 6px rgba(196, 116, 56, 0.38); }
 }
 .blank.ok {
   border-style: solid;
@@ -567,7 +636,12 @@ footer {
 const LESSON_URL = 'lesson.json';
 const KEY = 'kanji5-progress';
 const CACHE_KEY = 'kanji5-lessons';
-let DATA = null, L = null, S = {}, SOURCE = '';
+let DATA = null, L = null, S = {}, SOURCE = '', SCREEN = 'load', P1_TIMER = null, P2_TIMER = null;
+
+function clearTimers() {
+  if (P1_TIMER !== null) { clearTimeout(P1_TIMER); P1_TIMER = null; }
+  if (P2_TIMER !== null) { clearTimeout(P2_TIMER); P2_TIMER = null; }
+}
 
 /* บทเรียนตัวอย่าง (Sample Data) กรณีเปิดใช้งานโดยยังไม่มีไฟล์ lesson.json ในเครื่อง */
 const SAMPLE_DATA = {
@@ -630,7 +704,12 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return MEM[k] ?? null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { MEM[k] = v; } }
 };
-const getProg = () => { try { return JSON.parse(store.get(KEY)) || {}; } catch { return {}; } };
+const getProg = () => {
+  try {
+    const parsed = JSON.parse(store.get(KEY));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch { return {}; }
+};
 const setProg = p => store.set(KEY, JSON.stringify(p));
 
 function view(title, body, foot = '', back = true, keepScroll = false) {
@@ -642,7 +721,18 @@ function view(title, body, foot = '', back = true, keepScroll = false) {
 }
 
 /* ---------- โหลดบทเรียน ---------- */
-const valid = d => d && Array.isArray(d.lessons) && d.lessons.length > 0;
+const valid = d => Boolean(
+  d && Array.isArray(d.lessons) && d.lessons.length > 0 &&
+  d.lessons.every(l =>
+    l && Array.isArray(l.words) && l.words.length > 0 &&
+    Array.isArray(l.dialogues) && l.dialogues.length > 0 &&
+    l.words.every(w => w && typeof w.id === 'string' && typeof w.kanji === 'string' && typeof w.kana === 'string' && [...w.kana].length > 0) &&
+    l.dialogues.every(dlg =>
+      dlg && typeof dlg.answer === 'string' && Array.isArray(dlg.lines) &&
+      dlg.lines.every(ln => ln && typeof ln.jp === 'string' && typeof ln.kana === 'string')
+    )
+  )
+);
 
 function fetchJSON(url) {
   return fetch(url, { cache: 'no-store' }).then(r => {
@@ -654,7 +744,10 @@ function xhrJSON(url) {
   return new Promise((ok, no) => {
     const x = new XMLHttpRequest();
     x.open('GET', url);
-    x.onload = () => { try { ok(JSON.parse(x.responseText)); } catch (e) { no(e); } };
+    x.onload = () => {
+      if (x.status !== 0 && (x.status < 200 || x.status >= 300)) return no(new Error('HTTP ' + x.status));
+      try { ok(JSON.parse(x.responseText)); } catch (e) { no(e); }
+    };
     x.onerror = no;
     try { x.send(); } catch (e) { no(e); }
   });
@@ -683,6 +776,8 @@ async function load() {
 }
 
 function pickScreen() {
+  clearTimers();
+  SCREEN = 'pick';
   view('Easy Kanji Lesson',
     `<div class="hero-card">
        <p class="sub" style="margin-bottom:16px">ไม่พบไฟล์ lesson.json หรือเบราว์เซอร์ไม่อนุญาตให้อ่านไฟล์ในเครื่อง กรุณาเลือกไฟล์ด้วยตัวเอง</p>
@@ -692,7 +787,9 @@ function pickScreen() {
 }
 
 function readFile(inp) {
-  const f = inp.files[0]; if (!f) return;
+  const f = inp.files[0];
+  inp.value = '';
+  if (!f) return;
   const rd = new FileReader();
   rd.onload = () => {
     try {
@@ -721,6 +818,12 @@ function toggleAcc(g) {
 
 function home(keepScroll = false) {
   if (!DATA) return pickScreen();
+  clearTimers();
+  SCREEN = 'home';
+  if (S) {
+    S.lock = false;
+    S.p2 = null;
+  }
   const p = getProg();
   const size = 10;
   const totalGroups = Math.ceil(DATA.lessons.length / size);
@@ -738,11 +841,13 @@ function home(keepScroll = false) {
     const endNo = startIdx + slice.length;
     const isOpen = OPEN_ACC.has(g);
 
+    let doneCount = 0;
     const itemsHtml = slice.map((l, idx) => {
       const i = startIdx + idx;
       const rec = p[l.id];
       let badgeHtml = `<span class="badge unstarted">ยังไม่เริ่ม</span>`;
       if (rec && rec.done) {
+        doneCount++;
         if (rec.best === 0) {
           badgeHtml = `<span class="badge perfect">✨ Perfect</span>`;
         } else {
@@ -760,7 +865,7 @@ function home(keepScroll = false) {
       `<div class="acc${isOpen ? ' open' : ''}">
          <button class="acc-head" onclick="toggleAcc(${g})" aria-expanded="${isOpen}">
            <span>บทที่ ${startNo} – ${endNo}</span>
-           <span class="acc-icon">▼</span>
+           <span class="acc-meta"><span class="acc-count">${doneCount}/${slice.length}</span><span class="acc-icon">▼</span></span>
          </button>
          <div class="acc-body">${itemsHtml}</div>
        </div>`
@@ -781,27 +886,71 @@ function home(keepScroll = false) {
 
 /* ---------- ส่วนที่ 1: เรียงฮิรางานะ ---------- */
 function start(i) {
+  if (!DATA || !DATA.lessons[i]) return home();
+  clearTimers();
+  SCREEN = 'p1';
   L = DATA.lessons[i];
   const chars = [];
   L.words.forEach(w => chars.push(...w.kana));
   S = {
     li: i, mistakes: 0, lock: false, active: 0,
     tiles: shuffle(chars).map((c, id) => ({ id, c, used: false })),
-    rows: L.words.map(w => ({ w, slots: Array([...w.kana].length).fill(null), solved: false }))
+    rows: L.words.map(w => ({ w, slots: Array([...w.kana].length).fill(null), solved: false, rowMistakes: 0, lockedFirst: false }))
   };
   renderP1();
+}
+
+function lockFirstCharHint(r) {
+  const firstChar = [...r.w.kana][0];
+  if (r.slots.length <= 1) return; // คำที่มี 1 ตัวอักษรจะแสดงตัวอักษรใบ้จางๆ ในช่องแทนเพื่อไม่ให้จบข้ออัตโนมัติ
+  let tile = S.tiles.find(t => !t.used && t.c === firstChar);
+  if (!tile) {
+    // หากตัวอักษรนั้นถูกวางค้างอยู่ในแถวอื่นที่ยังไม่ได้เฉลย ให้ดึงกลับมาล็อกให้แถวนี้
+    for (const other of S.rows) {
+      if (other === r || other.solved) continue;
+      for (let sIdx = 0; sIdx < other.slots.length; sIdx++) {
+        if (sIdx === 0 && other.lockedFirst) continue;
+        const tid = other.slots[sIdx];
+        if (tid !== null && S.tiles[tid].c === firstChar) {
+          other.slots[sIdx] = null;
+          S.tiles[tid].used = false;
+          tile = S.tiles[tid];
+          break;
+        }
+      }
+      if (tile) break;
+    }
+  }
+  if (tile) {
+    r.slots[0] = tile.id;
+    tile.used = true;
+    r.lockedFirst = true;
+  }
 }
 
 function renderP1(shake = -1) {
   const allDone = S.rows.every(r => r.solved);
   const rows = S.rows.map((r, i) => {
     const cls = ['row', r.solved && 'solved', i === S.active && !r.solved && 'active', i === shake && 'bad shake'].filter(Boolean).join(' ');
-    const slots = r.slots.map((t, j) =>
-      `<span class="slot${t !== null ? ' f' : ''}" onclick="unslot(event,${i},${j})">${t !== null ? esc(S.tiles[t].c) : ''}</span>`).join('');
+    const firstChar = [...r.w.kana][0];
+    const isHinted = r.rowMistakes >= 3;
+    const slots = r.slots.map((t, j) => {
+      if (t !== null) {
+        const isLockedHint = j === 0 && r.lockedFirst && !r.solved;
+        return `<span class="slot f${isLockedHint ? ' locked-hint' : ''}" onclick="unslot(event,${i},${j})">${esc(S.tiles[t].c)}</span>`;
+      }
+      if (j === 0 && isHinted && !r.solved) {
+        return `<span class="slot ghost-hint" onclick="unslot(event,${i},${j})">${esc(firstChar)}</span>`;
+      }
+      return `<span class="slot" onclick="unslot(event,${i},${j})"></span>`;
+    }).join('');
+    const hintBadge = !r.solved && isHinted
+      ? `<span class="hint-tag">💡 ใบ้ตัวแรก: ${esc(firstChar)}</span>`
+      : '';
     return `<div class="${cls}" onclick="setActive(${i})">
       <div class="kj">${esc(r.w.kanji)}</div>
       <div class="info"><div class="slots">${slots}</div>
-      <div class="mean">${r.solved ? `<b>${esc(r.w.romaji)}</b> · ` : ''}${esc(r.w.meaning)}</div></div></div>`;
+      <div class="mean">${r.solved ? `<b>${esc(r.w.romaji)}</b> · ` : ''}<span>${esc(r.w.meaning)}</span>${hintBadge}</div></div></div>`;
   }).join('');
   const foot = allDone
     ? `<button class="btn full" onclick="startP2()">ไปต่อ: เติมบทสนทนา ›</button>`
@@ -811,9 +960,9 @@ function renderP1(shake = -1) {
 }
 
 function pickTile(id) {
-  if (S.lock) return;
+  if (S.lock || SCREEN !== 'p1') return;
   const t = S.tiles[id], r = S.rows[S.active];
-  if (t.used || !r || r.solved) return;
+  if (!t || t.used || !r || r.solved) return;
   const j = r.slots.indexOf(null); if (j < 0) return;
   r.slots[j] = id; t.used = true;
   if (r.slots.includes(null)) return renderP1();
@@ -824,11 +973,23 @@ function pickTile(id) {
     const n = nextUnsolved(S.active); if (n >= 0) S.active = n;
     renderP1();
   } else {
-    S.mistakes++; S.lock = true; buzz([60, 40, 60]);
+    S.mistakes++;
+    r.rowMistakes = (r.rowMistakes || 0) + 1;
+    S.lock = true; buzz([60, 40, 60]);
+    const session = S;
     renderP1(S.active);
-    setTimeout(() => {
-      r.slots.forEach(x => S.tiles[x].used = false);
-      r.slots.fill(null); S.lock = false; renderP1();
+    P1_TIMER = setTimeout(() => {
+      P1_TIMER = null;
+      if (SCREEN !== 'p1' || S !== session) return;
+      r.slots.forEach((x, idx) => {
+        if (idx === 0 && r.lockedFirst) return;
+        if (x !== null) S.tiles[x].used = false;
+        r.slots[idx] = null;
+      });
+      if (r.rowMistakes >= 3 && !r.lockedFirst) {
+        lockFirstCharHint(r);
+      }
+      S.lock = false; renderP1();
     }, 500);
   }
 }
@@ -836,16 +997,19 @@ function nextUnsolved(from) {
   for (let k = 1; k <= S.rows.length; k++) { const i = (from + k) % S.rows.length; if (!S.rows[i].solved) return i; }
   return -1;
 }
-function setActive(i) { if (S.lock || S.rows[i].solved) return; S.active = i; renderP1(); }
+function setActive(i) { if (S.lock || SCREEN !== 'p1' || !S.rows[i] || S.rows[i].solved) return; S.active = i; renderP1(); }
 function unslot(e, i, j) {
-  e.stopPropagation(); if (S.lock) return;
+  e.stopPropagation(); if (S.lock || SCREEN !== 'p1') return;
   const r = S.rows[i];
-  if (r.solved || r.slots[j] === null) return setActive(i);
+  if (!r || r.solved || r.slots[j] === null || (j === 0 && r.lockedFirst)) return setActive(i);
   S.tiles[r.slots[j]].used = false; r.slots[j] = null; S.active = i; renderP1();
 }
 
 /* ---------- ส่วนที่ 2: เติมคำครบทั้ง 5 ประโยคแล้วกดส่งตรวจในครั้งเดียว ---------- */
 function startP2() {
+  if (!L || !Array.isArray(L.dialogues)) return home();
+  clearTimers();
+  SCREEN = 'p2';
   const dlgList = shuffle(L.dialogues);
   S.p2 = {
     items: dlgList.map(d => ({
@@ -857,7 +1021,8 @@ function startP2() {
     pieces: shuffle(L.words.map((_, i) => i)),
     activeIdx: 0,
     checkedOnce: false,
-    allCorrect: false
+    allCorrect: false,
+    lock: false
   };
   renderP2();
 }
@@ -879,7 +1044,7 @@ function nextEditableP2(from) {
 
 function selectP2Row(idx) {
   const p2 = S.p2;
-  if (p2.allCorrect) return;
+  if (!p2 || p2.lock || p2.allCorrect) return;
   const item = p2.items[idx];
   if (!item || item.status === 'correct') return;
 
@@ -916,7 +1081,7 @@ function selectP2Row(idx) {
 function clearP2Slot(e, idx) {
   e.stopPropagation();
   const p2 = S.p2;
-  if (p2.allCorrect) return;
+  if (!p2 || p2.lock || p2.allCorrect) return;
   const item = p2.items[idx];
   if (!item || item.status === 'correct') return;
 
@@ -949,7 +1114,7 @@ function clearP2Slot(e, idx) {
 
 function pickP2Piece(wordIdx) {
   const p2 = S.p2;
-  if (p2.allCorrect) return;
+  if (!p2 || p2.lock || p2.allCorrect) return;
   // เช็คว่าคำนี้ถูกใช้ไปแล้วในข้ออื่นหรือไม่
   const usedIn = p2.items.findIndex(it => it.wordIdx === wordIdx);
   if (usedIn >= 0) return;
@@ -972,6 +1137,7 @@ function pickP2Piece(wordIdx) {
 
 function submitP2() {
   const p2 = S.p2;
+  if (!p2 || p2.lock || p2.allCorrect || SCREEN !== 'p2') return;
   if (p2.items.some(it => it.wordIdx === null)) return;
 
   let hasWrong = false;
@@ -998,15 +1164,17 @@ function submitP2() {
   } else {
     // นับจำนวนครั้งที่ผิดเพิ่ม 1 ครั้งต่อการกดส่งคำตอบ 1 รอบ
     S.mistakes++;
+    p2.lock = true;
     buzz([60, 40, 60]);
     const firstWrong = p2.items.findIndex(it => it.status === 'wrong');
     p2.activeIdx = firstWrong >= 0 ? firstWrong : null;
     renderP2();
-    setTimeout(() => {
-      if (S.p2) {
-        S.p2.items.forEach(it => it.shake = false);
-        renderP2();
-      }
+    P2_TIMER = setTimeout(() => {
+      P2_TIMER = null;
+      if (SCREEN !== 'p2' || S.p2 !== p2) return;
+      p2.lock = false;
+      p2.items.forEach(it => it.shake = false);
+      renderP2();
     }, 450);
   }
 }
@@ -1043,7 +1211,7 @@ function renderP2() {
 
     const blankHtml = `<span class="${blankCls}" onclick="clearP2Slot(event, ${idx})">${w ? esc(w.kanji) : '？'}</span>`;
     const kbHtml = `<span class="${kbCls}">${w ? esc(w.kana) : '＿＿'}</span>`;
-    const fill = (s, b) => esc(s).replace('{_}', b);
+    const fill = (s, b) => esc(s).split('{_}').join(b);
 
     let statusBadge = '';
     if (it.status === 'correct') {
@@ -1103,6 +1271,8 @@ function renderP2() {
 
 /* ---------- จบบท ---------- */
 function finish() {
+  clearTimers();
+  SCREEN = 'finish';
   const review = L.words.map(w =>
     `<div class="rv"><span class="kj">${esc(w.kanji)}</span><span class="r">${esc(w.kana)} · ${esc(w.romaji)}<br><b>${esc(w.meaning)}</b></span></div>`).join('');
   const hasNext = S.li + 1 < DATA.lessons.length;
