@@ -1,12 +1,12 @@
 Symbol,Company,Earnings Date,Time,Price,6M %Change,Exchange,%Today
-PGR,Progressive Corporation,14-10-26,Before Market,223.23,10.01%,NYSE,
+PGR,Progressive Corporation,14-10-26,Before Market,223.23,10.01%,NYSE,+1.28%
 ORCL,Oracle Corporation,14-12-26,After Market,97.18,-46.84%,NYSE,+9.95%
-HEI,Heico Corporation,15-12-26,After Market,363.94,9.79%,NYSE,
-NDSN,Nordson Corporation,15-12-26,After Market,325.99,13.77%,NASDAQ,
-WOR,Worthington Enterprises Inc.,15-12-26,After Market,56.2,-5.19%,NYSE,
-ABM,ABM Industries Incorporated,16-12-26,Before Market,53.5,17.96%,NYSE,
-JBL,Jabil Inc.,16-12-26,Before Market,233.01,-39.42%,NYSE,
-TTC,Toro Company,16-12-26,Before Market,101.94,13.28%,NYSE,
+HEI,Heico Corporation,15-12-26,After Market,363.94,9.79%,NYSE,-5.36%
+NDSN,Nordson Corporation,15-12-26,After Market,325.99,13.77%,NASDAQ,+2.64%
+WOR,Worthington Enterprises Inc.,15-12-26,After Market,56.2,-5.19%,NYSE,+11.42%
+ABM,ABM Industries Incorporated,16-12-26,Before Market,53.5,17.96%,NYSE,+0.60%
+JBL,Jabil Inc.,16-12-26,Before Market,233.01,-39.42%,NYSE,+15.56%
+TTC,Toro Company,16-12-26,Before Market,101.94,13.28%,NYSE,-3.20%
 LEN,Lennar Corporation,16-12-26,After Market,75.91,-14.88%,NYSE,
 ACN,Accenture plc,17-12-26,Before Market,238.93,43.14%,NYSE,
 CTAS,Cintas Corporation,17-12-26,Before Market,223.09,27.17%,NASDAQ,
